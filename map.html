@@ -1,157 +1,870 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="x-ua-compatible" content="ie=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <title>Java Conferences</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css"
-      integrity="sha512-hoalWLoI8r4UszCkZ5kL8vayOGVae1oxXe/2A4AO6J9+580uKHDO3JdHb7NzwwzK5xr/Fs0W40kiNHxM9vyTtQ=="
-      crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="Curated list of upcoming Java developer conferences: dates, locations, CFP status and links.">
+    <title>Java Conferences Map</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css" crossorigin="">
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.8.0/dist/leaflet.css" crossorigin="">
+    
     <style>
-      body { margin: 0; padding: 0; }
-      #map { height: 100vh; }
+      /* ===== design tokens ================================================= */
+      :root{
+        --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        --bg:#f7f8fa;
+        --bg-glass:rgba(255,255,255,.82);
+        --card:#ffffff;
+        --card-border:rgba(17,24,39,.08);
+        --hairline:rgba(17,24,39,.06);
+        --fg:#0b1220;
+        --fg-secondary:#3f4a5a;
+        --muted:#667085;
+        --faint:#98a2b3;
+        --brand:#4f46e5;
+        --brand-strong:#4338ca;
+        --brand-soft:rgba(79,70,229,.08);
+        --brand-border:rgba(79,70,229,.22);
+        --accent:#0ea5e9;
+        --green:#16a34a;
+        --green-soft:rgba(22,163,74,.1);
+        --red:#dc2626;
+        --red-soft:rgba(220,38,38,.08);
+        --orange:#c2410c;
+        --orange-soft:rgba(234,88,12,.1);
+        --radius:14px;
+        --radius-sm:10px;
+        --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+        --shadow-md:0 2px 6px -2px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+        --shadow-lg:0 16px 48px -16px rgba(16,24,40,.24),0 4px 12px -6px rgba(16,24,40,.08);
+        --shadow-brand:0 8px 24px -8px rgba(79,70,229,.45);
+      }
+      :root[data-theme="dark"]{
+        --bg:#0b1220;
+        --bg-glass:rgba(11,18,32,.78);
+        --card:#111a2c;
+        --card-border:rgba(148,163,184,.14);
+        --hairline:rgba(148,163,184,.09);
+        --fg:#f1f5f9;
+        --fg-secondary:#cbd5e1;
+        --muted:#8b96a8;
+        --faint:#64748b;
+        --brand:#818cf8;
+        --brand-strong:#a5b4fc;
+        --brand-soft:rgba(129,140,248,.12);
+        --brand-border:rgba(129,140,248,.3);
+        --accent:#38bdf8;
+        --green:#4ade80;
+        --green-soft:rgba(74,222,128,.12);
+        --red:#f87171;
+        --red-soft:rgba(248,113,113,.12);
+        --orange:#fdba74;
+        --orange-soft:rgba(253,186,116,.12);
+        --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+        --shadow-md:0 2px 6px -2px rgba(0,0,0,.5);
+        --shadow-lg:0 16px 48px -16px rgba(0,0,0,.6);
+        --shadow-brand:0 8px 24px -8px rgba(129,140,248,.5);
+      }
+
+      /* ===== base =========================================================== */
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        font-family:var(--font-sans);
+        background:var(--bg);
+        color:var(--fg);
+        font-size:16px;
+        line-height:1.6;
+        -webkit-font-smoothing:antialiased;
+        text-rendering:optimizeLegibility;
+      }
+      img,svg{display:block;max-width:100%}
+      a{color:var(--brand-strong);text-decoration:none}
+      a:hover{text-decoration:underline}
+      :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+
+      /* ===== header ========================================================= */
+      .topbar{
+        position:sticky;top:0;z-index:40;
+        display:flex;align-items:center;gap:1rem;
+        padding:.35rem clamp(1rem,4vw,2.5rem);
+        background:var(--bg-glass);
+        -webkit-backdrop-filter:blur(16px) saturate(160%);
+        backdrop-filter:blur(16px) saturate(160%);
+        border-bottom:1px solid var(--hairline);
+      }
+      .brand{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:.95rem;letter-spacing:-.01em;color:var(--fg);text-decoration:none}
+      .brand:hover{text-decoration:none}
+      .brand .mark{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+        background:linear-gradient(135deg,#4f46e5,#0ea5e9);box-shadow:var(--shadow-brand)}
+      .brand .mark svg{display:block;width:12px;height:12px}
+      .topbar nav{margin-left:auto;display:flex;gap:.25rem;align-items:center}
+      .topbar nav a{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .7rem;border-radius:999px;
+        color:var(--fg-secondary);font-size:.84rem;font-weight:600;transition:all .15s ease}
+      .topbar nav a:hover{color:var(--brand-strong);background:var(--brand-soft);text-decoration:none}
+
+      /* ===== hero =========================================================== */
+      .hero{
+        position:relative;overflow:hidden;
+        background:linear-gradient(160deg,#0b1220 0%,#141d31 55%,#1e1b4b 100%);
+        color:#fff;
+        padding:clamp(2.6rem,6vw,4.5rem) clamp(1rem,4vw,2.5rem) clamp(4.5rem,8vw,6rem);
+        text-align:center;
+      }
+      .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+        background:
+          radial-gradient(900px 420px at 12% -12%,rgba(79,70,229,.5),transparent 60%),
+          radial-gradient(820px 420px at 92% -6%,rgba(14,165,233,.4),transparent 58%)}
+      .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+        background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+        background-size:44px 44px;mask-image:radial-gradient(80% 70% at 50% 0%,#000 30%,transparent 100%)}
+      .hero h1{position:relative;margin:0;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;letter-spacing:-.035em;line-height:1.12;
+        background:linear-gradient(180deg,#fff,#c7d2fe);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .hero p{position:relative;margin:.9rem auto 0;max-width:620px;color:#cbd5e1;font-size:1.05rem}
+      .hero-stats{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:1.6rem}
+      .hero-stats .stat{display:flex;flex-direction:column;gap:.05rem;padding:.6rem 1.2rem;border-radius:var(--radius);
+        background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);min-width:105px}
+      .hero-stats .stat b{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+      .hero-stats .stat span{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:#a5b4fc;font-weight:600}
+      .crumbs{position:relative;font-size:.86rem;margin-bottom:.9rem;color:#94a3b8}
+      .crumbs a{color:#e0e7ff}
+      .crumbs a:hover{color:#fff}
+
+      /* ===== filters ======================================================== */
+      .content,.archives{max-width:min(1800px,100% - 2*clamp(1rem,3vw,2rem));margin:-2.4rem auto 3rem;padding:0}
+      .filters{
+        position:sticky;top:42px;z-index:30;
+        display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;
+        margin:0 0 1.8rem;padding:.75rem .9rem;
+        background:var(--bg-glass);
+        -webkit-backdrop-filter:blur(12px) saturate(150%);
+        backdrop-filter:blur(12px) saturate(150%);
+        border:1px solid var(--card-border);border-radius:var(--radius);
+        box-shadow:var(--shadow-md);
+      }
+      .filters input[type="search"],.filters select{
+        padding:.55rem .8rem;border:1px solid var(--card-border);border-radius:var(--radius-sm);
+        background:var(--card);color:var(--fg);font-size:.88rem;font-family:inherit;flex:1 1 180px;
+        transition:border-color .15s,box-shadow .15s;
+      }
+      .filters input::placeholder{color:var(--faint)}
+      .filters input:focus,.filters select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+      .filters .check{
+        display:inline-flex;align-items:center;gap:.45rem;flex:0 0 auto;
+        padding:.5rem .8rem;border:1px solid var(--card-border);border-radius:var(--radius-sm);
+        background:var(--card);font-size:.85rem;font-weight:600;color:var(--fg-secondary);cursor:pointer;
+        transition:border-color .15s,background .15s,color .15s;user-select:none;
+      }
+      .filters .check:hover{border-color:var(--brand-border)}
+      .filters .check input{accent-color:var(--brand);width:15px;height:15px;margin:0;cursor:pointer}
+      .filters .check:has(input:checked){border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+      .no-results{display:none;text-align:center;color:var(--muted);padding:2.5rem 0;font-size:.95rem}
+
+      /* ===== year cards + tables ============================================ */
+      section.year{
+        background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+        margin:1.4rem 0;overflow:hidden;box-shadow:var(--shadow-md);transition:box-shadow .2s;
+      }
+      section.year:hover{box-shadow:var(--shadow-lg)}
+      section.year h2{
+        display:flex;align-items:center;gap:.7rem;margin:0;padding:1rem 1.3rem;
+        font-size:1.12rem;font-weight:700;letter-spacing:-.01em;border-bottom:1px solid var(--hairline);
+      }
+      section.year h2 .count{
+        font-size:.74rem;font-weight:600;color:var(--brand-strong);background:var(--brand-soft);
+        border:1px solid var(--brand-border);padding:.12rem .6rem;border-radius:999px;
+        font-variant-numeric:tabular-nums;white-space:nowrap;
+      }
+      .table-wrap{overflow-x:auto}
+      table{border-collapse:collapse;width:100%;font-size:.95rem;font-variant-numeric:tabular-nums}
+      thead th{
+        text-align:left;padding:.5rem 1.2rem;background:var(--bg);
+        color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;
+        white-space:nowrap;border-bottom:1px solid var(--card-border);
+      }
+      tbody td{padding:.35rem 1.2rem;border-top:1px solid var(--hairline);vertical-align:middle;line-height:1.45}
+      tbody td:nth-child(4),tbody td:nth-child(5){white-space:nowrap}
+      tbody td:first-child{min-width:220px}
+      th[data-sort]{cursor:pointer;user-select:none}
+      th[data-sort]::after{content:"\2195";margin-left:.35rem;opacity:.45;font-size:.85em}
+      th[data-sort][aria-sort="ascending"]::after{content:"\2191";opacity:1;color:var(--brand-strong)}
+      th[data-sort][aria-sort="descending"]::after{content:"\2193";opacity:1;color:var(--brand-strong)}
+      tbody tr{transition:background .12s}
+      tbody tr:hover{background:var(--brand-soft)}
+      td:first-child a{font-weight:600;color:var(--fg)}
+      td:first-child a:hover{color:var(--brand-strong)}
+      .fi{margin-right:.3rem;vertical-align:middle;border-radius:2px}
+
+      /* ===== pills ========================================================== */
+      .pill{display:inline-flex;align-items:center;gap:.35rem;padding:.1rem .6rem;border-radius:999px;
+        font-size:.75rem;font-weight:600;white-space:nowrap;line-height:1.35}
+      .pill::before{content:"";width:6px;height:6px;border-radius:999px;background:currentColor;flex:0 0 auto}
+      .pill.open{background:var(--green-soft);color:var(--green)}
+      .pill.closed{background:var(--red-soft);color:var(--red)}
+      .pill.soon{background:var(--orange-soft);color:var(--orange)}
+      .pill.hybrid{background:var(--brand-soft);color:var(--brand-strong)}
+      a:hover .pill.open,a:hover .pill.soon{text-decoration:none}
+
+      /* ===== archives / chips / map link ==================================== */
+      .archives{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+        padding:1.4rem 1.5rem;margin-top:2rem;box-shadow:var(--shadow-md)}
+      .archives h2{margin:.1rem 0 .8rem;font-size:1.05rem;letter-spacing:-.01em}
+      .archives ul{list-style:none;display:flex;flex-wrap:wrap;gap:.55rem;padding:0;margin:0}
+      .archives a,.archive-chip{display:inline-flex;align-items:center;padding:.4rem .9rem;background:var(--brand-soft);
+        color:var(--brand-strong);border:1px solid var(--brand-border);border-radius:999px;font-weight:600;font-size:.85rem;
+        transition:transform .14s,box-shadow .14s}
+      .archives a:hover,.archive-chip:hover{transform:translateY(-1px);text-decoration:none;box-shadow:var(--shadow-md)}
+      .archive-chip[aria-current="true"]{background:linear-gradient(135deg,#4f46e5,#0ea5e9);border-color:transparent;color:#fff;
+        box-shadow:0 6px 16px -8px rgba(79,70,229,.55)}
+      .archive-nav{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:2.2rem auto 1rem}
+      .map-link{text-align:center;margin:2.4rem 0 1rem}
+      .map-link a{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1.25rem;
+        background:linear-gradient(135deg,#4f46e5,#0ea5e9);color:#fff;border-radius:999px;font-weight:600;
+        box-shadow:var(--shadow-brand);transition:transform .14s,box-shadow .14s}
+      .map-link a:hover{transform:translateY(-1px);text-decoration:none;box-shadow:0 12px 26px -10px rgba(79,70,229,.7)}
+
+      /* ===== map page ======================================================= */
+      .map-controls{
+        max-width:min(1800px,100% - 2*clamp(1rem,3vw,2rem));margin:2.6rem auto 0;
+        display:flex;align-items:center;justify-content:flex-end;gap:.55rem;
+        padding:0 clamp(1rem,3vw,2rem);
+      }
+      .map-controls label{font-size:.85rem;font-weight:600;color:var(--muted)}
+      .map-controls select{
+        padding:.55rem 1rem;border:1px solid var(--card-border);border-radius:999px;
+        background:var(--card);color:var(--fg);font:inherit;font-size:.9rem;font-weight:600;
+        box-shadow:var(--shadow-sm);cursor:pointer;
+        transition:border-color .15s,box-shadow .15s;
+      }
+      .map-controls select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+      #map{height:calc(90vh - 74px);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-lg);
+        margin:1.1rem auto 3rem;max-width:min(1800px,100% - 2*clamp(1rem,3vw,2rem));width:calc(100% - 2*clamp(1rem,3vw,2rem))}
+
+      /* ===== footer ========================================================= */
+      footer{color:var(--muted);padding:2.4rem 1.25rem 2.8rem;border-top:1px solid var(--hairline);background:var(--card);
+        display:flex;flex-direction:column;align-items:center;gap:.8rem;font-size:.85rem;text-align:center}
+      footer .foot-links{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:center}
+      footer a{color:var(--brand-strong);font-weight:600}
+      footer .dotsep{color:var(--faint);padding:0 .35rem}
+
+      @media (max-width:640px){
+        .content{padding:0 .7rem}
+        thead th,tbody td{padding:.3rem .6rem}
+        .brand{font-size:.88rem}
+        .hero-stats .stat{min-width:88px;padding:.5rem .9rem}
+        .map-controls{justify-content:center;margin-top:2rem}
+        #map{height:70vh}
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+        *{transition:none!important}
+      }
     </style>
   </head>
-
   <body>
-    <div id="map"></div>    <script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js"
-      integrity="sha512-BB3hKbKWOc9Ez/TAwyWxNXeoV9c1v6FIeYiBieIWkpLjauysF18NzgR1MBNBXf8/KABdlkX68nAhlwcDFLGPCQ=="
-      crossorigin=""></script>
+    <nav class="topbar">
+      <a class="brand" href="index.html">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" fill="#fff" opacity=".95"/><circle cx="12" cy="12" r="3.2" fill="#111827" opacity=".85"/></svg>
+        </span>
+        Java Conferences
+      </a>
+      <nav aria-label="Main">
+        <a href="index.html">Events</a>
+        <a href="map.html">Map</a>
+        <a href="api/index.html">API</a>
+      </nav>
+    </nav>
+
+    <header class="hero">
+      
+      <h1>Java Conferences Map</h1>
+      <p>Pick a year (default: current + next) to see its conferences on the map. Click a marker for details and a link to the conference.</p>
+            <div class="hero-stats">
+        <div class="stat"><b id="stat-events">98</b><span>events</span></div>
+<div class="stat"><b id="stat-countries">30</b><span>countries</span></div>
+<div class="stat"><b id="stat-cfp">82</b><span>CFP open</span></div>
+      </div>
+      
+    </header>
+
+    
+
+    
+      <div class="map-controls"><label for="map-year">Year</label><select id="map-year" aria-label="Select the year to display on the map"><option value="2026+2027" selected>2026 + 2027</option><option value="2027">2027</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option></select></div><div id="map"></div><script src="https://unpkg.com/leaflet@1.8.0/dist/leaflet.js" integrity="sha512-BB3hKbKWOc9Ez/TAwyWxNXeoV9c1v6FIeYiBieIWkpLjauysF18NzgR1MBNBXf8/KABdlkX68nAhlwcDFLGPCQ==" crossorigin=""></script><script>
+(function () {
+var map = L.map('map', {drawControl: true}).setView([30, 0], 2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '&copy; OpenStreetMap'}).addTo(map);
+var dataByYear = {
+  "2026+2027": [      L.marker([0.0,0.0]).bindPopup('<b>jChampions</b><br/>22-27 January 2026 &amp;middot; online &middot; <a href="https://jchampionsconf.com/index.html" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>FOSDEM</b><br/>31 January-1 February 2026 &amp;middot; Brussels, Belgium &middot; <a href="https://fosdem.org/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>2-4 February 2026 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>6 February 2026 &amp;middot; Lugano, Switzerland &middot; <a href="https://ticino.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.2044,6.1432]).bindPopup('<b>Voxxed Days CERN</b><br/>10 February 2026 &amp;middot; Geneva, Switzerland &middot; <a href="https://cern.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.3382,-121.8863]).bindPopup('<b>DeveloperWeek</b><br/>18-20 February 2026 &amp;middot; San Jose, CA, USA &middot; <a href="https://www.developerweek.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5019,-73.5674]).bindPopup('<b>ConFoo</b><br/>25-27 February 2026 &amp;middot; Montreal, Canada &middot; <a href="https://confoo.ca/en/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>Devnexus</b><br/>4-6 March 2026 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.2683,7.7206]).bindPopup('<b>JavaLand</b><br/>10-12 March 2026 &amp;middot; Europa Park Rust, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6781,12.1652]).bindPopup('<b>Digital Crafts Day</b><br/>13 March 2026 &amp;middot; Weiden, Germany &middot; <a href="https://dc-nordoberpfalz.de/DigitalCraftsDay/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.4852,-122.2364]).bindPopup('<b>JavaOne</b><br/>17–19 March 2026 &amp;middot; Redwood City, CA, USA &middot; <a href="https://www.oracle.com/javaone/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>24 March 2026 &amp;middot; Zurich, Switzerland &middot; <a href="https://zurich.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>Voxxed Days Amsterdam</b><br/>1-2 April 2026 &amp;middot; Amsterdam, The Netherlands &middot; <a href="https://amsterdam.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>Spring I/O</b><br/>13-15 April 2026 &amp;middot; Barcelona, Spain &middot; <a href="https://2026.springio.net/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>18 April 2026 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>20-23 April 2026 &amp;middot; Cologne, Germany &middot; <a href="https://2026.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx France</b><br/>22-24 April 2026 &amp;middot; Paris, France &middot; <a href="http://devoxx.fr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>23-25 April 2026 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>Voxxed Days Bucharest</b><br/>28-29 April 2026 &amp;middot; Bucharest, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-bucharest-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX</b><br/>4-8 May 2026 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Devoxx UK</b><br/>6-7 May 2026 &amp;middot; London, UK &middot; <a href="https://www.devoxx.co.uk" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>DEVWorld</b><br/>7-8 May 2026 &amp;middot; Amsterdam, Netherlands &middot; <a href="https://www.devworldconference.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.7617,-80.1918]).bindPopup('<b>Code Remix Summit</b><br/>11-13 May 2026 &amp;middot; Miami, FL, USA &middot; <a href="https://coderemix.ai/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>14-16 May 2026 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>14-15 May 2026 &amp;middot; Krakow, Poland &middot; <a href="https://2026.geecon.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>KotlinConf</b><br/>21-22 May 2026 &amp;middot; Munich, Germany &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>26-27 May 2026 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5149,13.5946]).bindPopup('<b>JCON Slovenia</b><br/>27-29 May 2026 &amp;middot; Portorož, Slovenia &middot; <a href="https://slovenia.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2026 Spring</b><br/>30 May 2026 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2026spring.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>jPrime</b><br/>3-4 June 2026 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>DevTalks</b><br/>3-4 June 2026 &amp;middot; Bucharest, Romania &middot; <a href="https://devtalks.ro" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>4 June 2026 &amp;middot; Utrecht, Netherlands &middot; <a href="https://jspring.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>DevBcn</b><br/>16-17 June 2026 &amp;middot; Barcelona, Spain &middot; <a href="https://www.devbcn.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>Devoxx Poland</b><br/>17-19 June 2026 &amp;middot; Krakow, Poland &middot; <a href="https://devoxx.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6116,6.1319]).bindPopup('<b>Voxxed Days Luxembourg</b><br/>18-19 June 2026 &amp;middot; Luxembourg, Luxembourg &middot; <a href="https://luxembourg.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.7758,9.1829]).bindPopup('<b>Java Forum Stuttgart</b><br/>9 July 2026 &amp;middot; Stuttgart, Germany &middot; <a href="https://www.java-forum-stuttgart.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([19.4508,-70.6971]).bindPopup('<b>JConf Dominicana</b><br/>17-18 July 2026 &amp;middot; Santiago, Dominican Republic &middot; <a href="https://jconfdominicana.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>27-31 July 2026 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.9561,11.0506]).bindPopup('<b>JavaZone</b><br/>2-3 September 2026 &amp;middot; Lillestrøm, Norway &middot; <a href="https://2026.javazone.no/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>IntelliJ IDEA Conf</b><br/>8-9 September 2026 &amp;middot; online &middot; <a href="https://lp.jetbrains.com/intellij-idea-conf-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.0997,-94.5786]).bindPopup('<b>KCDC</b><br/>9-11 September 2026 &amp;middot; Kansas City, MO, USA &middot; <a href="https://www.kcdc.info/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.033,121.5654]).bindPopup('<b>JCConf Taiwan</b><br/>11 September 2026 &amp;middot; Taipei, Taiwan &middot; <a href="https://jcconf.tw/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3759,9.732]).bindPopup('<b>Java Forum Nord</b><br/>22 September 2026 &amp;middot; Hannover, Germany &middot; <a href="https://javaforumnord.de/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.52,13.405]).bindPopup('<b>BED-Con</b><br/>23-24 September 2026 &amp;middot; Berlin, Germany &middot; <a href="https://bed-con.org/2026/home" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JUG Saxony Day</b><br/>25 September 2026 &amp;middot; Radebeul, Germany &middot; <a href="https://jugsaxony.org/day/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Confitura</b><br/>25-26 September 2026 &amp;middot; Warsaw, Poland &middot; <a href="https://2026.confitura.pl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>JAX London</b><br/>5-9 October 2026 &amp;middot; London, UK &middot; <a href="https://jaxlondon.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>5-9 October 2026 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.081,13.6385]).bindPopup('<b>JavaCro&#39;26</b><br/>11-14 October 2026 &amp;middot; Rovinj, Croatia &middot; <a href="https://2026.javacro.hr/eng/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.555,-104.8868]).bindPopup('<b>dev2next</b><br/>12-15 October 2026 &amp;middot; Lone Tree, CO, USA &middot; <a href="https://www.dev2next.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.5596,7.5886]).bindPopup('<b>BaselOne</b><br/>14-15 October 2026 &amp;middot; Basel, Switzerland &middot; <a href="https://baselone.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Ya!vaConf</b><br/>19-20 October 2026 &amp;middot; Warsaw, Poland &middot; <a href="https://yavaconf.com/en/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>jDD</b><br/>20-21 October 2026 &amp;middot; Krakow, Poland &middot; <a href="https://jdd.org.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>JCON USA at IBM TechXchange</b><br/>26-29 October 2026 &amp;middot; Atlanta, GA &middot; <a href="https://2026.usa.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.6203,-4.4998]).bindPopup('<b>J On The Beach</b><br/>29-30 October 2026 &amp;middot; Torremolinos, Spain &middot; <a href="https://www.jonthebeach.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>W-JAX</b><br/>2-6 November 2026 &amp;middot; Munich, Germany &middot; <a href="https://jax.de/muenchen/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.5731,-7.5898]).bindPopup('<b>Devoxx Morocco</b><br/>4-5 November 2026 &amp;middot; Casablanca, Morocco &middot; <a href="https://devoxx.ma/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6049,13.0038]).bindPopup('<b>Øredev</b><br/>4-6 November 2026 &amp;middot; Malmö, Sweden &middot; <a href="https://oredev.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.7866,20.4489]).bindPopup('<b>Heapcon</b><br/>5-6 November 2026 &amp;middot; Belgrade, Serbia &middot; <a href="https://heapcon.io/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.1579,-8.6291]).bindPopup('<b>Porto Tech Hub</b><br/>10 November 2026 &amp;middot; Porto, Portugal &middot; <a href="https://portotechhub.com/conference-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>XtremeJ Online Conference</b><br/>03 November 2026 &amp;middot; online &middot; <a href="https://xtremej.dev/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0333,5.6667]).bindPopup('<b>J-Fall</b><br/>11-12 November 2026 &amp;middot; Ede, Netherlands &middot; <a href="https://jfall.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-33.8688,151.2093]).bindPopup('<b>ASF Community Over Code / ChurConf</b><br/>18-19 November 2026 &amp;middot; Sydney, Australia &middot; <a href="https://au.churconf.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.6401,22.9444]).bindPopup('<b>Voxxed Days Thessaloniki</b><br/>20-21 November 2026 &amp;middot; Thessaloniki, Greece &middot; <a href="https://voxxeddays.com/thessaloniki/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2026 Fall</b><br/>28 November 2026 &amp;middot; Tokyo, Japan &middot; <a href="https://www.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JakartaOne Livestream 2026</b><br/>1 December 2026 &amp;middot; online &middot; <a href="https://jakartaone.jakarta.ee/jakartaone-livestream-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>jChampions</b><br/>21-26 January 2027 &amp;middot; online &middot; <a href="https://jchampionsconf.com/index.html" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>Quarkus:Dev</b><br/>2-3 February 2027 &amp;middot; online &middot; <a href="https://github.com/quarkusio/quarkus/discussions/57248" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>8-10 February 2027 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>19 February 2027 &amp;middot; Lugano, Switzerland &middot; <a href="https://ticino.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.7617,-80.1918]).bindPopup('<b>AI Software Factory Summit</b><br/>22-24 February 2027 &amp;middot; Miami, FL, USA &middot; <a href="https://moderne.ai/ai-software-factory/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5019,-73.5674]).bindPopup('<b>ConFoo Montreal</b><br/>24-26 February 2027 &amp;middot; Montreal, QC, Canada &middot; <a href="https://confoo.ca/en/2027/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.2683,7.7206]).bindPopup('<b>JavaLand</b><br/>2-4 March 2027 &amp;middot; Europa Park Rust, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.2044,6.1432]).bindPopup('<b>Voxxed Days CERN</b><br/>5 March 2027 &amp;middot; Geneva, Switzerland &middot; <a href="https://cern.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>9 March 2027 &amp;middot; Zurich, Switzerland &middot; <a href="https://zurich.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JChateau</b><br/>10-14 March 2027 &amp;middot; Loire Valley, France &middot; <a href="https://www.jchateau.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.4852,-122.2364]).bindPopup('<b>JavaOne</b><br/>23-25 March 2027 &amp;middot; Redwood City, CA, USA &middot; <a href="https://www.oracle.com/javaone/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>Devnexus</b><br/>29-31 March 2027 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>Voxxed Days Amsterdam</b><br/>31 March - 1 April 2027 &amp;middot; Amsterdam, The Netherlands &middot; <a href="https://amsterdam.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>ChurConf Seoul</b><br/>3 April 2027 &amp;middot; Seoul, South Korea &middot; <a href="https://kr.churconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx France</b><br/>7-9 April 2027 &amp;middot; Paris, France &middot; <a href="https://www.devoxx.fr/en" target="_blank" rel="noopener">Link</a>'),
+      L.marker([10.9685,-74.7813]).bindPopup('<b>DEVJVM 2027</b><br/>10 April 2027 &amp;middot; Barranquilla, Colombia &middot; <a href="https://devjvm.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>Open Community Experience</b><br/>13-15 April 2027 &amp;middot; Brussels, Belgium &middot; <a href="https://ocxconf.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>15-17 April 2027 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6781,12.1652]).bindPopup('<b>Digital Crafts Day</b><br/>16 April 2027 &amp;middot; Weiden, Germany &middot; <a href="https://dc-nordoberpfalz.de/DigitalCraftsDay/2027" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>17 April 2027 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>KotlinConf</b><br/>21-23 April 2027 &amp;middot; Kraków, Poland &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>26-29 April 2027 &amp;middot; Cologne, Germany &middot; <a href="https://2027.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.4699,-0.3763]).bindPopup('<b>Spring I/O</b><br/>28-30 April 2027 &amp;middot; Valencia, Spain &middot; <a href="https://springio.net/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Re:Build</b><br/>5-6 May 2027 &amp;middot; London, UK &middot; <a href="https://rebuildcon.uk/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX</b><br/>10-14 May 2027 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>13-14 May 2027 &amp;middot; Krakow, Poland &middot; <a href="https://2027.geecon.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>jPrime</b><br/>19-20 May 2027 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>20-22 May 2027 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>25-26 May 2027 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>10 June 2027 &amp;middot; Utrecht, Netherlands &middot; <a href="https://jspring.nl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>19-23 July 2027 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>4-8 October 2027 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>')],
+  "2027": [      L.marker([0.0,0.0]).bindPopup('<b>jChampions</b><br/>21-26 January 2027 &amp;middot; online &middot; <a href="https://jchampionsconf.com/index.html" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>Quarkus:Dev</b><br/>2-3 February 2027 &amp;middot; online &middot; <a href="https://github.com/quarkusio/quarkus/discussions/57248" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>8-10 February 2027 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>19 February 2027 &amp;middot; Lugano, Switzerland &middot; <a href="https://ticino.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.7617,-80.1918]).bindPopup('<b>AI Software Factory Summit</b><br/>22-24 February 2027 &amp;middot; Miami, FL, USA &middot; <a href="https://moderne.ai/ai-software-factory/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5019,-73.5674]).bindPopup('<b>ConFoo Montreal</b><br/>24-26 February 2027 &amp;middot; Montreal, QC, Canada &middot; <a href="https://confoo.ca/en/2027/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.2683,7.7206]).bindPopup('<b>JavaLand</b><br/>2-4 March 2027 &amp;middot; Europa Park Rust, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.2044,6.1432]).bindPopup('<b>Voxxed Days CERN</b><br/>5 March 2027 &amp;middot; Geneva, Switzerland &middot; <a href="https://cern.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>9 March 2027 &amp;middot; Zurich, Switzerland &middot; <a href="https://zurich.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JChateau</b><br/>10-14 March 2027 &amp;middot; Loire Valley, France &middot; <a href="https://www.jchateau.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.4852,-122.2364]).bindPopup('<b>JavaOne</b><br/>23-25 March 2027 &amp;middot; Redwood City, CA, USA &middot; <a href="https://www.oracle.com/javaone/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>Devnexus</b><br/>29-31 March 2027 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>Voxxed Days Amsterdam</b><br/>31 March - 1 April 2027 &amp;middot; Amsterdam, The Netherlands &middot; <a href="https://amsterdam.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>ChurConf Seoul</b><br/>3 April 2027 &amp;middot; Seoul, South Korea &middot; <a href="https://kr.churconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx France</b><br/>7-9 April 2027 &amp;middot; Paris, France &middot; <a href="https://www.devoxx.fr/en" target="_blank" rel="noopener">Link</a>'),
+      L.marker([10.9685,-74.7813]).bindPopup('<b>DEVJVM 2027</b><br/>10 April 2027 &amp;middot; Barranquilla, Colombia &middot; <a href="https://devjvm.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>Open Community Experience</b><br/>13-15 April 2027 &amp;middot; Brussels, Belgium &middot; <a href="https://ocxconf.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>15-17 April 2027 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6781,12.1652]).bindPopup('<b>Digital Crafts Day</b><br/>16 April 2027 &amp;middot; Weiden, Germany &middot; <a href="https://dc-nordoberpfalz.de/DigitalCraftsDay/2027" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>17 April 2027 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>KotlinConf</b><br/>21-23 April 2027 &amp;middot; Kraków, Poland &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>26-29 April 2027 &amp;middot; Cologne, Germany &middot; <a href="https://2027.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.4699,-0.3763]).bindPopup('<b>Spring I/O</b><br/>28-30 April 2027 &amp;middot; Valencia, Spain &middot; <a href="https://springio.net/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Re:Build</b><br/>5-6 May 2027 &amp;middot; London, UK &middot; <a href="https://rebuildcon.uk/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX</b><br/>10-14 May 2027 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>13-14 May 2027 &amp;middot; Krakow, Poland &middot; <a href="https://2027.geecon.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>jPrime</b><br/>19-20 May 2027 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>20-22 May 2027 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>25-26 May 2027 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>10 June 2027 &amp;middot; Utrecht, Netherlands &middot; <a href="https://jspring.nl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>19-23 July 2027 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>4-8 October 2027 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>')],
+  "2026": [      L.marker([0.0,0.0]).bindPopup('<b>jChampions</b><br/>22-27 January 2026 &amp;middot; online &middot; <a href="https://jchampionsconf.com/index.html" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>FOSDEM</b><br/>31 January-1 February 2026 &amp;middot; Brussels, Belgium &middot; <a href="https://fosdem.org/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>2-4 February 2026 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>6 February 2026 &amp;middot; Lugano, Switzerland &middot; <a href="https://ticino.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.2044,6.1432]).bindPopup('<b>Voxxed Days CERN</b><br/>10 February 2026 &amp;middot; Geneva, Switzerland &middot; <a href="https://cern.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.3382,-121.8863]).bindPopup('<b>DeveloperWeek</b><br/>18-20 February 2026 &amp;middot; San Jose, CA, USA &middot; <a href="https://www.developerweek.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5019,-73.5674]).bindPopup('<b>ConFoo</b><br/>25-27 February 2026 &amp;middot; Montreal, Canada &middot; <a href="https://confoo.ca/en/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>Devnexus</b><br/>4-6 March 2026 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.2683,7.7206]).bindPopup('<b>JavaLand</b><br/>10-12 March 2026 &amp;middot; Europa Park Rust, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6781,12.1652]).bindPopup('<b>Digital Crafts Day</b><br/>13 March 2026 &amp;middot; Weiden, Germany &middot; <a href="https://dc-nordoberpfalz.de/DigitalCraftsDay/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.4852,-122.2364]).bindPopup('<b>JavaOne</b><br/>17–19 March 2026 &amp;middot; Redwood City, CA, USA &middot; <a href="https://www.oracle.com/javaone/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>24 March 2026 &amp;middot; Zurich, Switzerland &middot; <a href="https://zurich.voxxeddays.ch/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>Voxxed Days Amsterdam</b><br/>1-2 April 2026 &amp;middot; Amsterdam, The Netherlands &middot; <a href="https://amsterdam.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>Spring I/O</b><br/>13-15 April 2026 &amp;middot; Barcelona, Spain &middot; <a href="https://2026.springio.net/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>18 April 2026 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>20-23 April 2026 &amp;middot; Cologne, Germany &middot; <a href="https://2026.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx France</b><br/>22-24 April 2026 &amp;middot; Paris, France &middot; <a href="http://devoxx.fr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>23-25 April 2026 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>Voxxed Days Bucharest</b><br/>28-29 April 2026 &amp;middot; Bucharest, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-bucharest-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX</b><br/>4-8 May 2026 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Devoxx UK</b><br/>6-7 May 2026 &amp;middot; London, UK &middot; <a href="https://www.devoxx.co.uk" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>DEVWorld</b><br/>7-8 May 2026 &amp;middot; Amsterdam, Netherlands &middot; <a href="https://www.devworldconference.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.7617,-80.1918]).bindPopup('<b>Code Remix Summit</b><br/>11-13 May 2026 &amp;middot; Miami, FL, USA &middot; <a href="https://coderemix.ai/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>14-16 May 2026 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>14-15 May 2026 &amp;middot; Krakow, Poland &middot; <a href="https://2026.geecon.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>KotlinConf</b><br/>21-22 May 2026 &amp;middot; Munich, Germany &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>26-27 May 2026 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5149,13.5946]).bindPopup('<b>JCON Slovenia</b><br/>27-29 May 2026 &amp;middot; Portorož, Slovenia &middot; <a href="https://slovenia.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2026 Spring</b><br/>30 May 2026 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2026spring.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>jPrime</b><br/>3-4 June 2026 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>DevTalks</b><br/>3-4 June 2026 &amp;middot; Bucharest, Romania &middot; <a href="https://devtalks.ro" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>4 June 2026 &amp;middot; Utrecht, Netherlands &middot; <a href="https://jspring.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>DevBcn</b><br/>16-17 June 2026 &amp;middot; Barcelona, Spain &middot; <a href="https://www.devbcn.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>Devoxx Poland</b><br/>17-19 June 2026 &amp;middot; Krakow, Poland &middot; <a href="https://devoxx.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6116,6.1319]).bindPopup('<b>Voxxed Days Luxembourg</b><br/>18-19 June 2026 &amp;middot; Luxembourg, Luxembourg &middot; <a href="https://luxembourg.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.7758,9.1829]).bindPopup('<b>Java Forum Stuttgart</b><br/>9 July 2026 &amp;middot; Stuttgart, Germany &middot; <a href="https://www.java-forum-stuttgart.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([19.4508,-70.6971]).bindPopup('<b>JConf Dominicana</b><br/>17-18 July 2026 &amp;middot; Santiago, Dominican Republic &middot; <a href="https://jconfdominicana.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>27-31 July 2026 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.9561,11.0506]).bindPopup('<b>JavaZone</b><br/>2-3 September 2026 &amp;middot; Lillestrøm, Norway &middot; <a href="https://2026.javazone.no/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>IntelliJ IDEA Conf</b><br/>8-9 September 2026 &amp;middot; online &middot; <a href="https://lp.jetbrains.com/intellij-idea-conf-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.0997,-94.5786]).bindPopup('<b>KCDC</b><br/>9-11 September 2026 &amp;middot; Kansas City, MO, USA &middot; <a href="https://www.kcdc.info/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.033,121.5654]).bindPopup('<b>JCConf Taiwan</b><br/>11 September 2026 &amp;middot; Taipei, Taiwan &middot; <a href="https://jcconf.tw/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3759,9.732]).bindPopup('<b>Java Forum Nord</b><br/>22 September 2026 &amp;middot; Hannover, Germany &middot; <a href="https://javaforumnord.de/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.52,13.405]).bindPopup('<b>BED-Con</b><br/>23-24 September 2026 &amp;middot; Berlin, Germany &middot; <a href="https://bed-con.org/2026/home" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JUG Saxony Day</b><br/>25 September 2026 &amp;middot; Radebeul, Germany &middot; <a href="https://jugsaxony.org/day/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Confitura</b><br/>25-26 September 2026 &amp;middot; Warsaw, Poland &middot; <a href="https://2026.confitura.pl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>JAX London</b><br/>5-9 October 2026 &amp;middot; London, UK &middot; <a href="https://jaxlondon.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>5-9 October 2026 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.081,13.6385]).bindPopup('<b>JavaCro&#39;26</b><br/>11-14 October 2026 &amp;middot; Rovinj, Croatia &middot; <a href="https://2026.javacro.hr/eng/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.555,-104.8868]).bindPopup('<b>dev2next</b><br/>12-15 October 2026 &amp;middot; Lone Tree, CO, USA &middot; <a href="https://www.dev2next.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.5596,7.5886]).bindPopup('<b>BaselOne</b><br/>14-15 October 2026 &amp;middot; Basel, Switzerland &middot; <a href="https://baselone.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Ya!vaConf</b><br/>19-20 October 2026 &amp;middot; Warsaw, Poland &middot; <a href="https://yavaconf.com/en/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>jDD</b><br/>20-21 October 2026 &amp;middot; Krakow, Poland &middot; <a href="https://jdd.org.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>JCON USA at IBM TechXchange</b><br/>26-29 October 2026 &amp;middot; Atlanta, GA &middot; <a href="https://2026.usa.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.6203,-4.4998]).bindPopup('<b>J On The Beach</b><br/>29-30 October 2026 &amp;middot; Torremolinos, Spain &middot; <a href="https://www.jonthebeach.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>W-JAX</b><br/>2-6 November 2026 &amp;middot; Munich, Germany &middot; <a href="https://jax.de/muenchen/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.5731,-7.5898]).bindPopup('<b>Devoxx Morocco</b><br/>4-5 November 2026 &amp;middot; Casablanca, Morocco &middot; <a href="https://devoxx.ma/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6049,13.0038]).bindPopup('<b>Øredev</b><br/>4-6 November 2026 &amp;middot; Malmö, Sweden &middot; <a href="https://oredev.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.7866,20.4489]).bindPopup('<b>Heapcon</b><br/>5-6 November 2026 &amp;middot; Belgrade, Serbia &middot; <a href="https://heapcon.io/2026" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.1579,-8.6291]).bindPopup('<b>Porto Tech Hub</b><br/>10 November 2026 &amp;middot; Porto, Portugal &middot; <a href="https://portotechhub.com/conference-2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>XtremeJ Online Conference</b><br/>03 November 2026 &amp;middot; online &middot; <a href="https://xtremej.dev/2026/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0333,5.6667]).bindPopup('<b>J-Fall</b><br/>11-12 November 2026 &amp;middot; Ede, Netherlands &middot; <a href="https://jfall.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-33.8688,151.2093]).bindPopup('<b>ASF Community Over Code / ChurConf</b><br/>18-19 November 2026 &amp;middot; Sydney, Australia &middot; <a href="https://au.churconf.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.6401,22.9444]).bindPopup('<b>Voxxed Days Thessaloniki</b><br/>20-21 November 2026 &amp;middot; Thessaloniki, Greece &middot; <a href="https://voxxeddays.com/thessaloniki/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2026 Fall</b><br/>28 November 2026 &amp;middot; Tokyo, Japan &middot; <a href="https://www.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JakartaOne Livestream 2026</b><br/>1 December 2026 &amp;middot; online &middot; <a href="https://jakartaone.jakarta.ee/jakartaone-livestream-2026/" target="_blank" rel="noopener">Link</a>')],
+  "2025": [      L.marker([46.2044,6.1432]).bindPopup('<b>Voxxed Days CERN</b><br/>15 January 2025 &amp;middot; Geneva, Switzerland &middot; <a href="https://cern.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>17 January 2025 &amp;middot; Lugano, Switzerland &middot; <a href="https://ticino.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>jChampions</b><br/>23-28 January 2025 &amp;middot; online &middot; <a href="https://jchampionsconf.com/index.html" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>FOSDEM</b><br/>1-2 February 2025 &amp;middot; Brussels, Belgium &middot; <a href="https://fosdem.org/2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>3-5 February 2025 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.7749,-122.4194]).bindPopup('<b>DeveloperWeek</b><br/>11-13 February 2025 &amp;middot; San Francisco, USA &middot; <a href="https://www.developerweek.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>DEVWorld</b><br/>27-28 February 2025 &amp;middot; Amsterdam, Netherlands &middot; <a href="https://www.devworldconference.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>DeveloperWeek Online</b><br/>18-20 February 2025 &amp;middot; online &middot; <a href="https://www.developerweek.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5019,-73.5674]).bindPopup('<b>ConFoo</b><br/>26-28 February 2025 &amp;middot; Montreal, Canada &middot; <a href="https://confoo.ca/en/2025" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>DevNexus</b><br/>4-6 March 2025 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.5224,-122.252]).bindPopup('<b>JavaOne</b><br/>17–20 March 2025 &amp;middot; Redwood Shores, CA, USA &middot; <a href="https://www.oracle.com/javaone/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>25 March 2025 &amp;middot; Zurich, Switzerland &middot; <a href="https://zurich.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>Voxxed Days Bucharest</b><br/>26-27 March 2025 &amp;middot; Bucharest, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-bucharest-2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.3427,6.9537]).bindPopup('<b>JavaLand</b><br/>1-3 April 2025 &amp;middot; Nürburg, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3676,4.9041]).bindPopup('<b>Voxxed Days Amsterdam</b><br/>3 April 2025 &amp;middot; Amsterdam, The Netherlands &middot; <a href="https://amsterdam.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.7558,37.6173]).bindPopup('<b>JPoint</b><br/>3-4 April 2025 &amp;middot; Moscow, Russia &middot; <a href="https://jpoint.ru/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([38.627,-90.1994]).bindPopup('<b>Gateway Software Symposium</b><br/>3-4 April 2025 &amp;middot; St. Louis, MO, USA &middot; <a href="https://nofluffjuststuff.com/stlouis" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6781,12.1652]).bindPopup('<b>Digital Crafts Day</b><br/>4 April 2025 &amp;middot; Weiden, Germany &middot; <a href="https://dc-nordoberpfalz.de/DigitalCraftsDay/2025" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>QCon London</b><br/>7-9 April 2025 &amp;middot; London, UK &middot; <a href="https://qconlondon.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JDConf</b><br/>9-10 April 2025 &amp;middot; online &middot; <a href="https://jdconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>10-12 April 2025 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx France</b><br/>16-18 April 2025 &amp;middot; Paris, France &middot; <a href="https://www.devoxx.fr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([12.9716,77.5946]).bindPopup('<b>GIDS (Great Indian Developer Summit)</b><br/>22-25 April 2025 &amp;middot; Bangalore, India &middot; <a href="https://developersummit.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([23.0225,72.5714]).bindPopup('<b>Community Day for Java - 2025, Ahmedabad</b><br/>27 April 2025 &amp;middot; Ahmedabad, India &middot; <a href="https://www.gujaratjug.org/community-day-for-java-2025" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX Hybrid</b><br/>5-9 May 2025 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Devoxx UK</b><br/>7–9 May 2025 &amp;middot; London, UK &middot; <a href="https://www.devoxx.co.uk" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.3601,-71.0589]).bindPopup('<b>New England Software Symposium</b><br/>8-9 May 2025 &amp;middot; Boston, MA, USA &middot; <a href="https://nofluffjuststuff.com/boston" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>10 May 2025 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.7617,-80.1918]).bindPopup('<b>Code Remix Summit</b><br/>12-14 May 2025 &amp;middot; Miami, FL, USA &middot; <a href="https://coderemix.ai" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>12-15 May 2025 &amp;middot; Cologne, Germany &middot; <a href="https://2025.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>JPrime</b><br/>14-15 May 2025 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>14-16 May 2025 &amp;middot; Krakow, Poland &middot; <a href="https://geecon.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>Spring.io</b><br/>21-23 May 2025 &amp;middot; Barcelona, Spain &middot; <a href="https://2025.springio.net" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6761,12.5683]).bindPopup('<b>KotlinConf</b><br/>21-23 May 2025 &amp;middot; Copenhagen, Denmark &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>27-28 May 2025 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>28-31 May 2025 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5149,13.5946]).bindPopup('<b>JCON OpenBlend Slovenia</b><br/>28-30 May 2025 &amp;middot; Portorož, Slovenia &middot; <a href="https://slovenia.jcon.one" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.665,20.8537]).bindPopup('<b>Voxxed Days Ioannina</b><br/>30 May 2025 &amp;middot; Ioannina, Greece &middot; <a href="https://ioannina.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>betterCode() Spring</b><br/>3 June 2025 &amp;middot; online &middot; <a href="https://spring.bettercode.eu/index.php" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>DevTalks</b><br/>4-5 June 2025 &amp;middot; Bucharest, Romania &middot; <a href="https://devtalks.ro" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>5 June 2025 &amp;middot; Utrecht, The Netherlands &middot; <a href="https://jspring.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2025 Spring</b><br/>7 June 2025 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2025spring.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([20.6597,-103.3496]).bindPopup('<b>JConf Mexico</b><br/>7 June 2025 &amp;middot; Guadalajara, Mexico &middot; <a href="https://jconf.mx/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>Devoxx Poland</b><br/>11-13 June 2025 &amp;middot; Krakow, Poland &middot; <a href="https://devoxx.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.8222,140.7474]).bindPopup('<b>JOnsen</b><br/>13-15 June 2025 &amp;middot; Aomori, Japan &middot; <a href="https://www.jonsen.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.6116,6.1319]).bindPopup('<b>Voxxed Days Luxembourg</b><br/>19-20 June 2025 &amp;middot; Luxembourg, Luxembourg &middot; <a href="https://luxembourg.voxxeddays.com/en/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.7213,-4.4214]).bindPopup('<b>OpenSouthCode</b><br/>20-21 June 2025 &amp;middot; Málaga, Spain &middot; <a href="https://www.opensouthcode.org/conferences/opensouthcode2025" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.88,5.46]).bindPopup('<b>JSail</b><br/>23-27 June 2025 &amp;middot; Hemelum, The Netherlands &middot; <a href="https://jsail.ijug.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.52,13.405]).bindPopup('<b>WeAreDevelopers</b><br/>9-11 July 2025 &amp;middot; Berlin, Germany &middot; <a href="https://wearedevelopers.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>DevBcn</b><br/>8-10 July 2025 &amp;middot; Barcelona, Spain &middot; <a href="https://devbcn.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.7758,9.1829]).bindPopup('<b>Java Forum Stuttgart</b><br/>10 July 2025 &amp;middot; Stuttgart, Germany &middot; <a href="https://www.java-forum-stuttgart.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([18.4861,-69.9312]).bindPopup('<b>JConf Dominicana</b><br/>18-19 July 2025 &amp;middot; Santo Domingo, Dominican Republic &middot; <a href="https://jconfdominicana.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>4-8 August 2025 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.0997,-94.5786]).bindPopup('<b>KCDC</b><br/>13-15 August 2025 &amp;middot; Kansas City, MO, USA &middot; <a href="https://www.kcdc.info/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.9139,10.7522]).bindPopup('<b>JavaZone</b><br/>3-4 September 2025 &amp;middot; Oslo, Norway &middot; <a href="https://2025.javazone.no/en" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3759,9.732]).bindPopup('<b>Java Forum Nord</b><br/>16 September 2025 &amp;middot; Hannover, Germany &middot; <a href="https://javaforumnord.de/2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.033,121.5654]).bindPopup('<b>JCConf Taiwan</b><br/>19 September 2025 &amp;middot; Taipei, Taiwan &middot; <a href="https://jcconf.tw/2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Confitura</b><br/>19-20 September &amp;middot; Warsaw, Poland &middot; <a href="https://2025.confitura.pl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.0504,13.7373]).bindPopup('<b>JUG Saxony Day</b><br/>26 September 2025 &amp;middot; Dresden, Germany &middot; <a href="https://jugsaxony.org/day/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([38.8339,-104.8214]).bindPopup('<b>dev2next</b><br/>29 September - 2 October 2025 &amp;middot; Colorado Springs, CO, USA &middot; <a href="https://www.dev2next.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([28.5383,-81.3792]).bindPopup('<b>JCON USA @ IBM TechXchange 2025</b><br/>06-09 October 2025 &amp;middot; Orlando, Florida, USA &middot; <a href="https://usa.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>6-10  October 2025 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.52,13.405]).bindPopup('<b>BED-Con</b><br/>7-8 October 2025 &amp;middot; Berlin, Germany &middot; <a href="https://bed-con.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.081,13.6385]).bindPopup('<b>JavaCro</b><br/>12-15 October 2025 &amp;middot; Rovinj, Croatia &middot; <a href="https://2025.javacro.hr/eng/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.5596,7.5886]).bindPopup('<b>BaselOne</b><br/>15-16 October 2025 &amp;middot; Basel, Switzerland &middot; <a href="https://baselone.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-26.2041,28.0473]).bindPopup('<b>I Code Java Africa</b><br/>15-16 October 2025 &amp;middot; Johannesburg, South Africa &middot; <a href="https://j-sa.co/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([10.9685,-74.7813]).bindPopup('<b>DEVJVM</b><br/>25 October 2025 &amp;middot; Barranquilla, Colombia &middot; <a href="https://devjvm.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-36.8485,174.7633]).bindPopup('<b>ChurConf</b><br/>2 November 2025 &amp;middot; Auckland, New Zealand &middot; <a href="https://churconf.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>W-JAX</b><br/>3-7 November 2025 &amp;middot; Munich, Germany &middot; <a href="https://jax.de/muenchen" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>XtremeJ</b><br/>4 November 2025 &amp;middot; online &middot; <a href="https://xtremej.dev/2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6049,13.0038]).bindPopup('<b>Øredev</b><br/>5-7 November 2025 &amp;middot; Malmö, Sweden &middot; <a href="https://oredev.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0333,5.6667]).bindPopup('<b>J-Fall</b><br/>6 November 2025 &amp;middot; Ede, The Netherlands &middot; <a href="https://jfall.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.6401,22.9444]).bindPopup('<b>Voxxed Days Thessaloniki</b><br/>7-8 November 2025 &amp;middot; Thessaloniki, Greece &middot; <a href="https://voxxeddays.com/thessaloniki/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([31.6295,-7.9811]).bindPopup('<b>Devoxx Morocco</b><br/>12-14 November 2025 &amp;middot; Marrakech, Morocco &middot; <a href="https://devoxx.ma" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2025 Fall</b><br/>15 November 2025 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2025fall.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.7749,-122.4194]).bindPopup('<b>QCon San Francisco</b><br/>17-21 November 2025 &amp;middot; San Francisco, USA &middot; <a href="https://qconsf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JakartaOne Livestream 2025</b><br/>2 December 2025 &amp;middot; online &middot; <a href="https://jakartaone.org/2025/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.2297,21.0122]).bindPopup('<b>Ya!vaConf</b><br/>4-5 December 2025 &amp;middot; Warsaw, Poland &middot; <a href="https://yavaconf.com/en/" target="_blank" rel="noopener">Link</a>')],
+  "2024": [      L.marker([46.0037,8.9511]).bindPopup('<b>Voxxed Days Ticino</b><br/>19 January 2024 &amp;middot; Lugano, Switzerland &middot; <a href="https://voxxeddays.com/ticino/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.3293,18.0686]).bindPopup('<b>Jfokus</b><br/>5-7 February 2024 &amp;middot; Stockholm, Sweden &middot; <a href="https://www.jfokus.se" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.7749,-122.4194]).bindPopup('<b>DeveloperWeek</b><br/>21-23 February 2024 &amp;middot; San Francisco, USA &middot; <a href="https://www.developerweek.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>DeveloperWeek Online</b><br/>27-29 February 2024 &amp;middot; online &middot; <a href="https://www.developerweek.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>FOSDEM</b><br/>3-4 February 2024 &amp;middot; Brussels, Belgium &middot; <a href="https://fosdem.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.3667,8.55]).bindPopup('<b>Voxxed Days Zurich</b><br/>7 March 2024 &amp;middot; Zurich, Switzerland &middot; <a href="https://voxxeddays.com/zurich/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>Microsoft JDConf</b><br/>27-28 March 2024 &amp;middot; online &middot; <a href="https://microsoft.github.io/JDConf/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.4268,26.1025]).bindPopup('<b>Voxxed Days Bucharest</b><br/>27-29 March 2024 &amp;middot; Bucharest, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-bucharest-2024/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([38.627,-90.1994]).bindPopup('<b>Gateway Software Symposium</b><br/>5-6 April 2024 &amp;middot; St. Louis, MO, USA &middot; <a href="https://nofluffjuststuff.com/stlouis" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>QCon London</b><br/>8-10 April 2024 &amp;middot; London, UK &middot; <a href="https://qconlondon.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.3427,6.9537]).bindPopup('<b>JavaLand</b><br/>9-11 April 2024 &amp;middot; Nürburg, Germany &middot; <a href="https://www.javaland.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([33.749,-84.388]).bindPopup('<b>DevNexus</b><br/>10-12 April 2024 &amp;middot; Atlanta, GA, USA &middot; <a href="https://devnexus.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([32.7767,-96.797]).bindPopup('<b>Lone Star Software Symposium</b><br/>12-13 April 2024 &amp;middot; Dallas, TX, USA &middot; <a href="https://nofluffjuststuff.com/dallas" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>JAX Hybrid</b><br/>22-26 April 2024 &amp;middot; Mainz, Germany &middot; <a href="https://jax.de/mainz" target="_blank" rel="noopener">Link</a>'),
+      L.marker([12.9716,77.5946]).bindPopup('<b>GIDS (Great Indian Developer Summit)</b><br/>23-26 April 2024 &amp;middot; Bangalore, India &middot; <a href="https://developersummit.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>13 June 2024 &amp;middot; Utrecht, The Netherlands &middot; <a href="https://jspring.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.3601,-71.0589]).bindPopup('<b>New England Software Symposium</b><br/>3-5 May 2024 &amp;middot; Boston, MA, USA &middot; <a href="https://nofluffjuststuff.com/boston" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.7213,-4.4214]).bindPopup('<b>J On the Beach</b><br/>8-10 May 2024 &amp;middot; Malaga, Spain &middot; <a href="https://www.jonthebeach.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>Devoxx UK</b><br/>8-10 May 2024 &amp;middot; London, UK &middot; <a href="https://www.devoxx.co.uk" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.0082,28.9784]).bindPopup('<b>Java Day Istanbul</b><br/>11 May 2024 &amp;middot; Istanbul, Turkiye &middot; <a href="https://javaday.istanbul" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON EUROPE</b><br/>13-16 May 2024 &amp;middot; Cologne, Germany &middot; <a href="https://2024.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>15-17 May 2024 &amp;middot; Krakow, Poland &middot; <a href="https://2024.geecon.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JDKon</b><br/>23-24 May 2024 &amp;middot; online &middot; <a href="https://jdkon.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6761,12.5683]).bindPopup('<b>KotlinConf</b><br/>22-24 May 2024 &amp;middot; Copenhagen, Denmark &middot; <a href="https://kotlinconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5149,13.5946]).bindPopup('<b>JCON OpenBlend Slovenia</b><br/>29-31 May 2024 &amp;middot; Portorož, Slovenia &middot; <a href="https://slovenia.jcon.one" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>Spring I/O</b><br/>30-31 May 2024 &amp;middot; Barcelona, Spain &middot; <a href="https://2024.springio.net/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>4-5 June 2024 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.88,5.46]).bindPopup('<b>JSail</b><br/>3-7 June 2024 &amp;middot; Hemelum, The Netherlands &middot; <a href="https://jsail.ijug.eu/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>DevBcn</b><br/>13-14 June 2024 &amp;middot; Barcelona, Spain &middot; <a href="https://devbcn.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.8397,24.0297]).bindPopup('<b>JavaDay Lviv</b><br/>14-15 June 2024 &amp;middot; Lviv, Ukraine &middot; <a href="https://www.javaday.org.ua/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2024 Spring</b><br/>16 June 2024 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2024spring.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>Devoxx Poland</b><br/>19-21 June 2024 &amp;middot; Krakow, Poland &middot; <a href="https://devoxx.pl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.5053,6.2811]).bindPopup('<b>Voxxed Days Luxembourg</b><br/>20-21 June 2024 &amp;middot; Mondorf-les-Bains, Luxembourg &middot; <a href="https://luxembourg.voxxeddays.com/en/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.4521,11.0767]).bindPopup('<b>Developer Week (DWX)</b><br/>1-5 July 2024 &amp;middot; Nuremberg, Germany &middot; <a href="https://www.developer-week.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.7392,-104.9903]).bindPopup('<b>UberConf</b><br/>16-19 July 2024 &amp;middot; Denver, CO, USA &middot; <a href="https://uberconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([19.4508,-70.6971]).bindPopup('<b>JConf Dominicana</b><br/>19-20 July 2024 &amp;middot; Santiago de los Caballeros, Dominican Republic &middot; <a href="https://jconfdominicana.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>22-26 July 2024 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.7758,9.1829]).bindPopup('<b>Java Forum Stuttgart</b><br/>31 July 2023 &amp;middot; Stuttgart, Germany &middot; <a href="https://www.java-forum-stuttgart.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-23.5505,-46.6333]).bindPopup('<b>JConf Brasil</b><br/>3 August 2024 &amp;middot; São Paulo, Brazil &middot; <a href="https://www.jconfbrasil.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.3601,-71.0589]).bindPopup('<b>DevConf.US</b><br/>14-16 August 2024 &amp;middot; Boston, MA, USA &middot; <a href="https://www.devconf.info/us/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.9139,10.7522]).bindPopup('<b>JavaZone</b><br/>4-5 September 2024 &amp;middot; Oslo, Norway &middot; <a href="https://2024.javazone.no/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3759,9.732]).bindPopup('<b>Java Forum Nord</b><br/>10 September 2024 &amp;middot; Hannover, Germany &middot; <a href="https://javaforumnord.de/2024/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.033,121.5654]).bindPopup('<b>JCConf Taiwan</b><br/>27 September 2024 &amp;middot; Taipei City, Taiwan &middot; <a href="https://jcconf.tw/2024/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.0504,13.7373]).bindPopup('<b>JUG Saxony Day</b><br/>27 September 2024 &amp;middot; Dresden, Germany &middot; <a href="https://jugsaxony.day" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.5072,-0.1276]).bindPopup('<b>JAX London</b><br/>30 September - 3 October 2024 &amp;middot; London, United Kingdom &middot; <a href="https://jaxlondon.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.555,-104.8868]).bindPopup('<b>dev2next</b><br/>30 September - 3 October 2024 &amp;middot; Lone Tree, CO, USA &middot; <a href="https://www.dev2next.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([30.4278,-9.5981]).bindPopup('<b>Devoxx Morocco</b><br/>2-4 October 2024 &amp;middot; Agadir, Morocco &middot; <a href="https://devoxx.ma" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>7-11  October 2024 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>'),
+      L.marker([46.7712,23.6236]).bindPopup('<b>Voxxed Days Cluj</b><br/>15-16  October 2024 &amp;middot; Cluj-Napoca, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-cluj-2024/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.5596,7.5886]).bindPopup('<b>BaselOne</b><br/>16-17 October 2024 &amp;middot; Basel, Switzerland &middot; <a href="https://baselone.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([14.5995,120.9842]).bindPopup('<b>SOFTCON Philippines</b><br/>16-18 October 2024 &amp;middot; Metro Manila, Philippines &middot; <a href="https://softconph.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.9929,8.2473]).bindPopup('<b>Open Community for Java</b><br/>22-24 October 2024 &amp;middot; Mainz, Germany &middot; <a href="https://www.ocxconf.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2024 Fall</b><br/>27 October 2024 &amp;middot; Tokyo, Japan &middot; <a href="https://ccc2024fall.java-users.jp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>W-JAX</b><br/>4-8 November 2024 &amp;middot; Munich, Germany &middot; <a href="https://jax.de/muenchen" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6049,13.0038]).bindPopup('<b>oredev</b><br/>6-8 November 2024 &amp;middot; Malmö, Sweden &middot; <a href="https://oredev.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0333,5.6667]).bindPopup('<b>J-Fall</b><br/>7 November 2024 &amp;middot; Ede, The Netherlands &middot; <a href="https://jfall.nl/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>XtremeJ</b><br/>5th November 2024 &amp;middot; Online &middot; <a href="https://xtremej.dev/2024/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.1109,8.6821]).bindPopup('<b>IT-Tage 2024</b><br/>9-12 December 2024 &amp;middot; Frankfurt am Main, Germany &middot; <a href="https://www.it-tage.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JakartaOne Livestream 2024</b><br/>3 December 2024 &amp;middot; online &middot; <a href="https://jakartaone.org/2024/" target="_blank" rel="noopener">Link</a>')],
+  "2023": [      L.marker([0.0,0.0]).bindPopup('<b>CloudBuilders</b><br/>30 March 2023 &amp;middot; online &middot; <a href="https://www.cloud-builders.tech" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>Devoxx FR</b><br/>12-14 April 2023 &amp;middot; Paris, France &middot; <a href="https://www.devoxx.fr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>GeeCON</b><br/>19-21 April 2023 &amp;middot; Krakow, Poland &middot; <a href="https://www.geecon.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.9533,-3.1883]).bindPopup('<b>JAlba</b><br/>4-6 May 2023 &amp;middot; Edinburgh, Scotland &middot; <a href="https://jalba.scot/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.9838,23.7275]).bindPopup('<b>Devoxx Greece</b><br/>4-6 May 2023 &amp;middot; Athens, Greece &middot; <a href="https://devoxx.gr/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.7213,-4.4214]).bindPopup('<b>J On the Beach</b><br/>10-12 May 2023 &amp;middot; Malaga, Spain &middot; <a href="https://www.jonthebeach.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-33.9249,18.4241]).bindPopup('<b>I Code Java Cape Town</b><br/>10-11 May 2023 &amp;middot; Cape Town, South Africa &middot; <a href="https://j-sa.co" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>TEQnation</b><br/>17 May 2023 &amp;middot; Utrecht, The Netherlands &middot; <a href="https://teqnation.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>Spring I/O</b><br/>18-19 May 2023 &amp;middot; Barcelona, Spain &middot; <a href="https://2023.springio.net" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8503,4.3517]).bindPopup('<b>Voxxed Days Brussels</b><br/>23 May 2023 &amp;middot; Brussels, Belgium &middot; <a href="https://brussels.voxxeddays.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-33.9249,18.4241]).bindPopup('<b>devconf Cape Town</b><br/>23 May 2023 &amp;middot; Cape Town, South Africa &middot; <a href="https://www.devconf.co.za/pretoria" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.1585,27.6014]).bindPopup('<b>Voxxed Days Iași</b><br/>23-24 May 2023 &amp;middot; Iași, Romania &middot; <a href="https://romania.voxxeddays.com/voxxed-days-iasi-2023/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-25.7479,28.2293]).bindPopup('<b>devconf Pretoria</b><br/>25 May 2023 &amp;middot; Pretoria, South Africa &middot; <a href="https://www.devconf.co.za/capetown" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.6977,23.3219]).bindPopup('<b>jPrime</b><br/>30-31 May 2023 &amp;middot; Sofia, Bulgaria &middot; <a href="https://jprime.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0647,19.945]).bindPopup('<b>Devoxx Poland</b><br/>31 May - 2 June 2023 &amp;middot; Krakow, Poland &middot; <a href="https://devoxx.pl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.8566,2.3522]).bindPopup('<b>JavaDay Paris</b><br/>1 June 2023 &amp;middot; Paris, France &middot; <a href="https://javaday.parisjug.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2023 Spring</b><br/>4 June 2023 &amp;middot; Tokyo, Japan &middot; <a href="https://www.java-users.jp/post/ccc2023springcfp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.2033,-8.4103]).bindPopup('<b>JNation</b><br/>6-7 June 2023 &amp;middot; Coimbra, Portugal &middot; <a href="https://jnation.pt/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([45.5149,13.5946]).bindPopup('<b>JCON OpenBlend Slovenia</b><br/>1-2 June 2023 &amp;middot; Portorož, Slovenia &middot; <a href="https://slovenia.jcon.one" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.7128,-74.006]).bindPopup('<b>QCon New York</b><br/>13-15 June 2023 &amp;middot; New York, NY, USA &middot; <a href="https://qconnewyork.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.9375,6.9603]).bindPopup('<b>JCON Europe</b><br/>20-23 June 2023 &amp;middot; Cologne, Germany &middot; <a href="https://2023.europe.jcon.one/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.8286,6.9036]).bindPopup('<b>CloudLand</b><br/>20-23 June 2023 &amp;middot; Brühl, Germany &middot; <a href="https://www.cloudland.org/en/home/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0907,5.1214]).bindPopup('<b>J-Spring</b><br/>21 June 2023 &amp;middot; Utrecht, The Netherlands &middot; <a href="https://jspring.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.5053,6.2811]).bindPopup('<b>Voxxed Days Luxembourg</b><br/>21-22 June 2023 &amp;middot; Mondorf-les-Bains, Luxembourg &middot; <a href="https://luxembourg.voxxeddays.com/en/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.5138,24.018]).bindPopup('<b>JCrete®</b><br/>2-8 July 2023 &amp;middot; Chania, Greece &middot; <a href="https://www.jcrete.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.3874,2.1686]).bindPopup('<b>DevBcn</b><br/>3-5 July 2023 &amp;middot; Barcelona, Spain &middot; <a href="https://devbcn.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.7758,9.1829]).bindPopup('<b>Java Forum Stuttgart</b><br/>12-13 July 2023 &amp;middot; Stuttgart, Germany &middot; <a href="https://www.java-forum-stuttgart.de" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.7392,-104.9903]).bindPopup('<b>ÜberConf</b><br/>18-21 July 2023 &amp;middot; Denver, CO, USA &middot; <a href="https://uberconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([39.0997,-94.5786]).bindPopup('<b>Kansas City Developer Conference</b><br/>22-23 June 2023 &amp;middot; Kansas City, MO, USA &middot; <a href="https://www.kcdc.info/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([18.4861,-69.9312]).bindPopup('<b>JConf Dominicana</b><br/>21-22 July 2023 &amp;middot; Santo Domingo, Dominican Republic. &middot; <a href="https://jconfdominicana.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([14.6349,-90.5069]).bindPopup('<b>JConf Guatemala</b><br/>5 August 2023 &amp;middot; Guatemala City, Guatemala &middot; <a href="https://guate-jug.net/jconf2023" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-23.5505,-46.6333]).bindPopup('<b>The Dev Conf</b><br/>August 2023 &amp;middot; Sao Paulo, Brazil &middot; <a href="https://thedevconf.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([59.9139,10.7522]).bindPopup('<b>JavaZone</b><br/>7-8 September 2023 &amp;middot; Oslo, Norway &middot; <a href="https://2023.javazone.no" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.3759,9.732]).bindPopup('<b>Java Forum Nord</b><br/>12 September 2023 &amp;middot; Hannover, Germany &middot; <a href="https://javaforumnord.de" target="_blank" rel="noopener">Link</a>'),
+      L.marker([42.3601,-71.0589]).bindPopup('<b>No Fluff Just Stuff Boston</b><br/>22-24 September 2023 &amp;middot; Boston, USA &middot; <a href="https://nofluffjuststuff.com/boston" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.52,13.405]).bindPopup('<b>BED-Con 2023</b><br/>28-29 September 2023 &amp;middot; Berlin, Germany &middot; <a href="https://bed-con.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.0504,13.7373]).bindPopup('<b>JUG Saxony Day</b><br/>29 September 2023 &amp;middot; Dresden, Germany &middot; <a href="https://jugsaxony.day" target="_blank" rel="noopener">Link</a>'),
+      L.marker([41.8781,-87.6298]).bindPopup('<b>jconf.dev</b><br/>September 2023 &amp;middot; Chicago, IL, USA &middot; <a href="https://2022.jconf.dev" target="_blank" rel="noopener">Link</a>'),
+      L.marker([28.5383,-81.3792]).bindPopup('<b>j4kio</b><br/>September 2023 &amp;middot; Orlando, USA &middot; <a href="https://www.j4k.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>Devoxx UA</b><br/>22 September 2023 &amp;middot; online &middot; <a href="https://devoxx.com.ua/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([37.7749,-122.4194]).bindPopup('<b>QCon SF</b><br/>2-4 October 2023 &amp;middot; San Francisco, CA, USA &middot; <a href="https://qconsf.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([51.2194,4.4025]).bindPopup('<b>Devoxx Belgium</b><br/>2-6  October 2023 &amp;middot; Antwerp, Belgium &middot; <a href="https://devoxx.be" target="_blank" rel="noopener">Link</a>'),
+      L.marker([30.4278,-9.5981]).bindPopup('<b>Devoxx Morocco</b><br/>10-12 October 2023 &amp;middot; Agadir, Morocco &middot; <a href="https://devoxx.ma" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-26.2041,28.0473]).bindPopup('<b>I Code Java Johannesburg</b><br/>11-12 October 2023 &amp;middot; Johannesburg, South Africa &middot; <a href="https://j-sa.co" target="_blank" rel="noopener">Link</a>'),
+      L.marker([47.5596,7.5886]).bindPopup('<b>BaselOne</b><br/>18-19 October 2023 &amp;middot; Basel, Switzerland &middot; <a href="https://baselone.ch/one" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>P99 CONF</b><br/>18-19 October 2023 &amp;middot; online &middot; <a href="https://p99conf.io" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.0755,14.4378]).bindPopup('<b>GeeCON Prague</b><br/>19-20 October 2023 &amp;middot; Prague, Czech Republic &middot; <a href="https://2023.geecon.cz/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([49.0069,8.4037]).bindPopup('<b>Accento</b><br/>24-25 October 2023 &amp;middot; Karlsruhe, Germany &middot; <a href="https://accento.dev" target="_blank" rel="noopener">Link</a>'),
+      L.marker([-12.0464,-77.0428]).bindPopup('<b>JConf Peru</b><br/>2 December 2023 &amp;middot; Lima, Peru &middot; <a href="https://jconfperu.org/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([25.033,121.5654]).bindPopup('<b>JCConf Taiwan</b><br/>6 October 2023 &amp;middot; Taipei City, Taiwan &middot; <a href="https://jcconf.tw/2023" target="_blank" rel="noopener">Link</a>'),
+      L.marker([38.9586,-77.357]).bindPopup('<b>Northern Virginia Software Symposium</b><br/>13-14 October 2023 &amp;middot; Reston, VA, USA &middot; <a href="https://nofluffjuststuff.com/reston" target="_blank" rel="noopener">Link</a>'),
+      L.marker([44.9778,-93.265]).bindPopup('<b>Twin Cities Software Symposium</b><br/>20-21 October 2023 &amp;middot; Minneapolis, MN, USA &middot; <a href="https://nofluffjuststuff.com/minneapolis" target="_blank" rel="noopener">Link</a>'),
+      L.marker([40.7608,-111.891]).bindPopup('<b>Salt Lake Software Symposium</b><br/>3-4 November 2023 &amp;middot; Salt Lake City, UT, USA &middot; <a href="https://nofluffjuststuff.com/saltlakecity" target="_blank" rel="noopener">Link</a>'),
+      L.marker([48.1351,11.582]).bindPopup('<b>W-JAX Hybrid</b><br/>6-10 November 2023 &amp;middot; Munich, Germany &middot; <a href="https://jax.de/muenchen" target="_blank" rel="noopener">Link</a>'),
+      L.marker([35.6762,139.6503]).bindPopup('<b>JJUG CCC 2023 Fall</b><br/>11 November 2023 &amp;middot; Tokyo, Japan &middot; <a href="https://www.java-users.jp/post/ccc2023fallcfp/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([55.6049,13.0038]).bindPopup('<b>oredev</b><br/>8-10 November 2023 &amp;middot; Malmö, Sweden &middot; <a href="https://oredev.org" target="_blank" rel="noopener">Link</a>'),
+      L.marker([32.0853,34.7818]).bindPopup('<b>JDevSummit IL</b><br/>20 November 2023 &amp;middot; Tel-Aviv, Israel &middot; <a href="https://jdevsummitil.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JCON WORLD</b><br/>21-24 November 2023 &amp;middot; online &middot; <a href="https://2023.world.jcon.one" target="_blank" rel="noopener">Link</a>'),
+      L.marker([52.0333,5.6667]).bindPopup('<b>J-Fall</b><br/>9 November 2023 &amp;middot; Ede, The Netherlands &middot; <a href="https://jfall.nl" target="_blank" rel="noopener">Link</a>'),
+      L.marker([27.9659,-82.8001]).bindPopup('<b>DevOps Vision</b><br/>4-6 December 2023 &amp;middot; Clearwater, FL, USA &middot; <a href="https://devopsvision.io/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([27.9659,-82.8001]).bindPopup('<b>TechLeader Summit</b><br/>4-6 December 2023 &amp;middot; Clearwater, FL, USA &middot; <a href="https://techleadersummit.io/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>JakartaOne Livestream</b><br/>5 December 2023 &amp;middot; online &middot; <a href="https://jakartaone.org/2023/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([0.0,0.0]).bindPopup('<b>DevTernity</b><br/>7-8 December 2023 &amp;middot; online &middot; <a href="https://devternity.com" target="_blank" rel="noopener">Link</a>'),
+      L.marker([50.1109,8.6821]).bindPopup('<b>Java Tage 2023</b><br/>11-14 December 2023 &amp;middot; Frankfurt, Germany &middot; <a href="https://www.ittage.informatik-aktuell.de/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([27.9659,-82.8001]).bindPopup('<b>ArchConf</b><br/>11-14 December 2023 &amp;middot; Clearwater, FL, USA &middot; <a href="https://archconf.com/" target="_blank" rel="noopener">Link</a>'),
+      L.marker([36.1699,-115.1398]).bindPopup('<b>SpringOne</b><br/>21-24 August 2023 &amp;middot; Las Vegas, NV, USA &middot; <a href="https://springone.io" target="_blank" rel="noopener">Link</a>')],
+};
+var statsByYear = {
+  "2026+2027": {"events":98,"countries":30,"cfp":82},
+  "2027": {"events":32,"countries":19,"cfp":27},
+  "2026": {"events":66,"countries":28,"cfp":55},
+  "2025": {"events":78,"countries":33,"cfp":68},
+  "2024": {"events":59,"countries":25,"cfp":49},
+  "2023": {"events":66,"countries":27,"cfp":33},
+};
+var group = L.layerGroup().addTo(map);
+var select = document.getElementById('map-year');
+var LABELS = { events: 'events', countries: 'countries', cfp: 'CFP open' };
+function updateStats(key) {
+  var stats = statsByYear[key];
+  if (!stats) { return; }
+  Object.keys(LABELS).forEach(function (k) {
+    var el = document.getElementById('stat-' + k);
+    if (el) { el.textContent = stats[k]; }
+  });
+}
+function showYear(year) {
+  group.clearLayers();
+  var markers = dataByYear[year] || [];
+  markers.forEach(function (m) { m.addTo(group); });
+  var pts = markers.map(function (m) { return m.getLatLng(); });
+  if (pts.length) { map.fitBounds(L.latLngBounds(pts).pad(0.25)); }
+  updateStats(year);
+}
+if (select) {
+  select.addEventListener('change', function () { showYear(select.value); });
+  showYear(select.value);
+}
+})();
+</script>
+    
+
+    <footer>
+      <div class="foot-links">
+        <span>javaconferences.org</span>
+        <span class="dotsep">&middot;</span>
+        <a class="repo" href="https://github.com/javaconferences/javaconferences.github.io" target="_blank" rel="noopener">source</a>
+        <span class="dotsep">&middot;</span>
+        <a href="api/index.html">API docs</a>
+      </div>
+      <div>Curated list of Java developer conferences, maintained in an AsciiDoc source of truth.</div>
+    </footer>
+
     <script>
-      (function () {
-          var map = L.map('map', {drawControl: true}).setView([51.505, -0.09], 13);
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          }).addTo(map);
-          var markers = [
-            { tooltip: "jChampions<br>21-26 January 2027<br>online<br><a href='https://jchampionsconf.com/index.html' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"jChampions"}) },
-            { tooltip: "Quarkus:Dev<br>2-3 February 2027<br>online<br><a href='https://github.com/quarkusio/quarkus/discussions/57248' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"Quarkus:Dev"}) },
-            { tooltip: "Jfokus<br>8-10 February 2027<br>Stockholm, Sweden<br><a href='https://www.jfokus.se/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([59.3251172,18.0710935], {alt:"Stockholm, Sweden", title:"Jfokus"}) },
-            { tooltip: "Voxxed Days Ticino<br>19 February 2027<br>Lugano, Switzerland<br><a href='https://ticino.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([46.0038007,8.9512275], {alt:"Lugano, Switzerland", title:"Voxxed Days Ticino"}) },
-            { tooltip: "AI Software Factory Summit<br>22-24 February 2027<br>Miami, FL, USA<br><a href='https://moderne.ai/ai-software-factory/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([25.7741566,-80.1935973], {alt:"Miami, FL, USA", title:"AI Software Factory Summit"}) },
-            { tooltip: "ConFoo Montreal<br>24-26 February 2027<br>Montreal, QC, Canada<br><a href='https://confoo.ca/en/2027/)' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([45.5031824,-73.5698065], {alt:"Montreal, QC, Canada", title:"ConFoo Montreal"}) },
-            { tooltip: "JavaLand<br>2-4 March 2027<br>Europa Park Rust, Germany<br><a href='https://www.javaland.eu/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.2679635,7.7232372], {alt:"Europa Park Rust, Germany", title:"JavaLand"}) },
-            { tooltip: "Voxxed Days CERN<br>5 March 2027<br>Geneva, Switzerland<br><a href='https://cern.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([46.2017559,6.1466014], {alt:"Geneva, Switzerland", title:"Voxxed Days CERN"}) },
-            { tooltip: "Voxxed Days Zurich<br>9 March 2027<br>Zurich, Switzerland<br><a href='https://zurich.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([47.3744489,8.5410422], {alt:"Zurich, Switzerland", title:"Voxxed Days Zurich"}) },
-            { tooltip: "JChateau<br>10-14 March 2027<br>Loire Valley, France<br><a href='https://www.jchateau.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([47.4492772,-0.349549], {alt:"Loire Valley, France", title:"JChateau"}) },
-            { tooltip: "JavaOne<br>23-25 March 2027<br>Redwood City, CA, USA<br><a href='https://www.oracle.com/javaone/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.4863239,-122.232523], {alt:"Redwood City, CA, USA", title:"JavaOne"}) },
-            { tooltip: "Devnexus<br>29-31 March 2027<br>Atlanta, GA, USA<br><a href='https://devnexus.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([33.7544657,-84.3898151], {alt:"Atlanta, GA, USA", title:"Devnexus"}) },
-            { tooltip: "Voxxed Days Amsterdam<br>31 March - 1 April 2027<br>Amsterdam, The Netherlands<br><a href='https://amsterdam.voxxeddays.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.3730796,4.8924534], {alt:"Amsterdam, The Netherlands", title:"Voxxed Days Amsterdam"}) },
-            { tooltip: "ChurConf Seoul<br>3 April 2027<br>Seoul, South Korea<br><a href='https://kr.churconf.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.5666791,126.9782914], {alt:"Seoul, South Korea", title:"ChurConf Seoul"}) },
-            { tooltip: "Devoxx France<br>7-9 April 2027<br>Paris, France<br><a href='https://www.devoxx.fr/en' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.8588897,2.320041], {alt:"Paris, France", title:"Devoxx France"}) },
-            { tooltip: "DEVJVM 2027<br>10 April 2027<br>Barranquilla, Colombia<br><a href='https://devjvm.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([11.0101922,-74.8231794], {alt:"Barranquilla, Colombia", title:"DEVJVM 2027"}) },
-            { tooltip: "Open Community Experience<br>13-15 April 2027<br>Brussels, Belgium<br><a href='https://ocxconf.org' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.8467372,4.352493], {alt:"Brussels, Belgium", title:"Open Community Experience"}) },
-            { tooltip: "Devoxx Greece<br>15-17 April 2027<br>Athens, Greece<br><a href='https://devoxx.gr/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.9755648,23.7348324], {alt:"Athens, Greece", title:"Devoxx Greece"}) },
-            { tooltip: "Digital Crafts Day<br>16 April 2027<br>Weiden, Germany<br><a href='https://dc-nordoberpfalz.de/DigitalCraftsDay/2027' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([49.8068258,7.3007004], {alt:"Weiden, Germany", title:"Digital Crafts Day"}) },
-            { tooltip: "Java Day Istanbul<br>17 April 2027<br>Istanbul, Turkiye<br><a href='https://javaday.istanbul' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([41.006381,28.9758715], {alt:"Istanbul, Turkiye", title:"Java Day Istanbul"}) },
-            { tooltip: "KotlinConf<br>21-23 April 2027<br>Kraków, Poland<br><a href='https://kotlinconf.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.0619474,19.9368564], {alt:"Kraków, Poland", title:"KotlinConf"}) },
-            { tooltip: "JCON EUROPE<br>26-29 April 2027<br>Cologne, Germany<br><a href='https://2027.europe.jcon.one/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.938361,6.959974], {alt:"Cologne, Germany", title:"JCON EUROPE"}) },
-            { tooltip: "Spring I/O<br>28-30 April 2027<br>Valencia, Spain<br><a href='https://springio.net/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([39.4697065,-0.3763353], {alt:"Valencia, Spain", title:"Spring I/O"}) },
-            { tooltip: "Re:Build<br>5-6 May 2027<br>London, UK<br><a href='https://rebuildcon.uk/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.5074456,-0.1277653], {alt:"London, UK", title:"Re:Build"}) },
-            { tooltip: "JAX<br>10-14 May 2027<br>Mainz, Germany<br><a href='https://jax.de/mainz/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([49.9995205,8.2736253], {alt:"Mainz, Germany", title:"JAX"}) },
-            { tooltip: "GeeCON<br>13-14 May 2027<br>Krakow, Poland<br><a href='https://2027.geecon.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.0469432,19.9971534], {alt:"Krakow, Poland", title:"GeeCON"}) },
-            { tooltip: "jPrime<br>19-20 May 2027<br>Sofia, Bulgaria<br><a href='https://jprime.io/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([42.6977028,23.3217359], {alt:"Sofia, Bulgaria", title:"jPrime"}) },
-            { tooltip: "JAlba<br>20-22 May 2027<br>Edinburgh, Scotland<br><a href='https://jalba.scot/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([55.9533456,-3.1883749], {alt:"Edinburgh, Scotland", title:"JAlba"}) },
-            { tooltip: "JNation<br>25-26 May 2027<br>Coimbra, Portugal<br><a href='https://jnation.pt/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([40.2111874,-8.4291478], {alt:"Coimbra, Portugal", title:"JNation"}) },
-            { tooltip: "J-Spring<br>10 June 2027<br>Utrecht, Netherlands<br><a href='https://jspring.nl/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.0841923,5.0988034], {alt:"Utrecht, Netherlands", title:"J-Spring"}) },
-            { tooltip: "JCrete®<br>19-23 July 2027<br>Chania, Greece<br><a href='https://www.jcrete.org' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([35.5120831,24.0191544], {alt:"Chania, Greece", title:"JCrete®"}) },
-            { tooltip: "Devoxx Belgium<br>4-8 October 2027<br>Antwerp, Belgium<br><a href='https://devoxx.be' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.2211097,4.3997081], {alt:"Antwerp, Belgium", title:"Devoxx Belgium"}) },
-            { tooltip: "jChampions<br>22-27 January 2026<br>online<br><a href='https://jchampionsconf.com/index.html' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"jChampions"}) },
-            { tooltip: "FOSDEM<br>31 January-1 February 2026<br>Brussels, Belgium<br><a href='https://fosdem.org/2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.8467372,4.352493], {alt:"Brussels, Belgium", title:"FOSDEM"}) },
-            { tooltip: "Jfokus<br>2-4 February 2026<br>Stockholm, Sweden<br><a href='https://www.jfokus.se/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([59.3251172,18.0710935], {alt:"Stockholm, Sweden", title:"Jfokus"}) },
-            { tooltip: "Voxxed Days Ticino<br>6 February 2026<br>Lugano, Switzerland<br><a href='https://ticino.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([46.0038007,8.9512275], {alt:"Lugano, Switzerland", title:"Voxxed Days Ticino"}) },
-            { tooltip: "Voxxed Days CERN<br>10 February 2026<br>Geneva, Switzerland<br><a href='https://cern.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([46.2017559,6.1466014], {alt:"Geneva, Switzerland", title:"Voxxed Days CERN"}) },
-            { tooltip: "DeveloperWeek<br>18-20 February 2026<br>San Jose, CA, USA<br><a href='https://www.developerweek.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.3361663,-121.890591], {alt:"San Jose, CA, USA", title:"DeveloperWeek"}) },
-            { tooltip: "ConFoo<br>25-27 February 2026<br>Montreal, Canada<br><a href='https://confoo.ca/en/2026' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([45.5031824,-73.5698065], {alt:"Montreal, Canada", title:"ConFoo"}) },
-            { tooltip: "Devnexus<br>4-6 March 2026<br>Atlanta, GA, USA<br><a href='https://devnexus.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([33.7544657,-84.3898151], {alt:"Atlanta, GA, USA", title:"Devnexus"}) },
-            { tooltip: "JavaLand<br>10-12 March 2026<br>Europa Park Rust, Germany<br><a href='https://www.javaland.eu/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.2679635,7.7232372], {alt:"Europa Park Rust, Germany", title:"JavaLand"}) },
-            { tooltip: "Digital Crafts Day<br>13 March 2026<br>Weiden, Germany<br><a href='https://dc-nordoberpfalz.de/DigitalCraftsDay/2026' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([49.8068258,7.3007004], {alt:"Weiden, Germany", title:"Digital Crafts Day"}) },
-            { tooltip: "JavaOne<br>17–19 March 2026<br>Redwood City, CA, USA<br><a href='https://www.oracle.com/javaone/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.4863239,-122.232523], {alt:"Redwood City, CA, USA", title:"JavaOne"}) },
-            { tooltip: "Voxxed Days Zurich<br>24 March 2026<br>Zurich, Switzerland<br><a href='https://zurich.voxxeddays.ch/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([47.3744489,8.5410422], {alt:"Zurich, Switzerland", title:"Voxxed Days Zurich"}) },
-            { tooltip: "Voxxed Days Amsterdam<br>1-2 April 2026<br>Amsterdam, The Netherlands<br><a href='https://amsterdam.voxxeddays.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.3730796,4.8924534], {alt:"Amsterdam, The Netherlands", title:"Voxxed Days Amsterdam"}) },
-            { tooltip: "Spring I/O<br>13-15 April 2026<br>Barcelona, Spain<br><a href='https://2026.springio.net/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([41.3825802,2.177073], {alt:"Barcelona, Spain", title:"Spring I/O"}) },
-            { tooltip: "Java Day Istanbul<br>18 April 2026<br>Istanbul, Turkiye<br><a href='https://javaday.istanbul' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([41.006381,28.9758715], {alt:"Istanbul, Turkiye", title:"Java Day Istanbul"}) },
-            { tooltip: "JCON EUROPE<br>20-23 April 2026<br>Cologne, Germany<br><a href='https://2026.europe.jcon.one/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.938361,6.959974], {alt:"Cologne, Germany", title:"JCON EUROPE"}) },
-            { tooltip: "Devoxx France<br>22-24 April 2026<br>Paris, France<br><a href='http://devoxx.fr/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.8588897,2.320041], {alt:"Paris, France", title:"Devoxx France"}) },
-            { tooltip: "Devoxx Greece<br>23-25 April 2026<br>Athens, Greece<br><a href='https://devoxx.gr/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([37.9755648,23.7348324], {alt:"Athens, Greece", title:"Devoxx Greece"}) },
-            { tooltip: "Voxxed Days Bucharest<br>28-29 April 2026<br>Bucharest, Romania<br><a href='https://romania.voxxeddays.com/voxxed-days-bucharest-2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([44.4361414,26.102684], {alt:"Bucharest, Romania", title:"Voxxed Days Bucharest"}) },
-            { tooltip: "JAX<br>4-8 May 2026<br>Mainz, Germany<br><a href='https://jax.de/mainz/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([49.9995205,8.2736253], {alt:"Mainz, Germany", title:"JAX"}) },
-            { tooltip: "Devoxx UK<br>6-7 May 2026<br>London, UK<br><a href='https://www.devoxx.co.uk' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.5074456,-0.1277653], {alt:"London, UK", title:"Devoxx UK"}) },
-            { tooltip: "DEVWorld<br>7-8 May 2026<br>Amsterdam, Netherlands<br><a href='https://www.devworldconference.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.3730796,4.8924534], {alt:"Amsterdam, Netherlands", title:"DEVWorld"}) },
-            { tooltip: "Code Remix Summit<br>11-13 May 2026<br>Miami, FL, USA<br><a href='https://coderemix.ai/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([25.7741566,-80.1935973], {alt:"Miami, FL, USA", title:"Code Remix Summit"}) },
-            { tooltip: "JAlba<br>14-16 May 2026<br>Edinburgh, Scotland<br><a href='https://jalba.scot/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([55.9533456,-3.1883749], {alt:"Edinburgh, Scotland", title:"JAlba"}) },
-            { tooltip: "GeeCON<br>14-15 May 2026<br>Krakow, Poland<br><a href='https://2026.geecon.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.0469432,19.9971534], {alt:"Krakow, Poland", title:"GeeCON"}) },
-            { tooltip: "KotlinConf<br>21-22 May 2026<br>Munich, Germany<br><a href='https://kotlinconf.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.1371079,11.5753822], {alt:"Munich, Germany", title:"KotlinConf"}) },
-            { tooltip: "JNation<br>26-27 May 2026<br>Coimbra, Portugal<br><a href='https://jnation.pt/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([40.2111874,-8.4291478], {alt:"Coimbra, Portugal", title:"JNation"}) },
-            { tooltip: "JCON Slovenia<br>27-29 May 2026<br>Portorož, Slovenia<br><a href='https://slovenia.jcon.one/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([45.5146489,13.5910112], {alt:"Portorož, Slovenia", title:"JCON Slovenia"}) },
-            { tooltip: "JJUG CCC 2026 Spring<br>30 May 2026<br>Tokyo, Japan<br><a href='https://ccc2026spring.java-users.jp/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([35.6768601,139.7638947], {alt:"Tokyo, Japan", title:"JJUG CCC 2026 Spring"}) },
-            { tooltip: "jPrime<br>3-4 June 2026<br>Sofia, Bulgaria<br><a href='https://jprime.io' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([42.6977028,23.3217359], {alt:"Sofia, Bulgaria", title:"jPrime"}) },
-            { tooltip: "DevTalks<br>3-4 June 2026<br>Bucharest, Romania<br><a href='https://devtalks.ro' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([44.4361414,26.102684], {alt:"Bucharest, Romania", title:"DevTalks"}) },
-            { tooltip: "J-Spring<br>4 June 2026<br>Utrecht, Netherlands<br><a href='https://jspring.nl' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.0841923,5.0988034], {alt:"Utrecht, Netherlands", title:"J-Spring"}) },
-            { tooltip: "DevBcn<br>16-17 June 2026<br>Barcelona, Spain<br><a href='https://www.devbcn.com' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([41.3825802,2.177073], {alt:"Barcelona, Spain", title:"DevBcn"}) },
-            { tooltip: "Devoxx Poland<br>17-19 June 2026<br>Krakow, Poland<br><a href='https://devoxx.pl/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.0469432,19.9971534], {alt:"Krakow, Poland", title:"Devoxx Poland"}) },
-            { tooltip: "Voxxed Days Luxembourg<br>18-19 June 2026<br>Luxembourg, Luxembourg<br><a href='https://luxembourg.voxxeddays.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([49.6112768,6.129799], {alt:"Luxembourg, Luxembourg", title:"Voxxed Days Luxembourg"}) },
-            { tooltip: "Java Forum Stuttgart<br>9 July 2026<br>Stuttgart, Germany<br><a href='https://www.java-forum-stuttgart.de/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.7784485,9.1800132], {alt:"Stuttgart, Germany", title:"Java Forum Stuttgart"}) },
-            { tooltip: "JConf Dominicana<br>17-18 July 2026<br>Santiago, Dominican Republic<br><a href='https://jconfdominicana.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([19.4508468,-70.6947386], {alt:"Santiago, Dominican Republic", title:"JConf Dominicana"}) },
-            { tooltip: "JCrete®<br>27-31 July 2026<br>Chania, Greece<br><a href='https://www.jcrete.org' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([35.5120831,24.0191544], {alt:"Chania, Greece", title:"JCrete®"}) },
-            { tooltip: "JavaZone<br>2-3 September 2026<br>Lillestrøm, Norway<br><a href='https://2026.javazone.no/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([59.9155396,11.2170354], {alt:"Lillestrøm, Norway", title:"JavaZone"}) },
-            { tooltip: "IntelliJ IDEA Conf<br>8-9 September 2026<br>online<br><a href='https://lp.jetbrains.com/intellij-idea-conf-2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"IntelliJ IDEA Conf"}) },
-            { tooltip: "KCDC<br>9-11 September 2026<br>Kansas City, MO, USA<br><a href='https://www.kcdc.info/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([39.100105,-94.5781416], {alt:"Kansas City, MO, USA", title:"KCDC"}) },
-            { tooltip: "JCConf Taiwan<br>11 September 2026<br>Taipei, Taiwan<br><a href='https://jcconf.tw/2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([25.0375198,121.5636796], {alt:"Taipei, Taiwan", title:"JCConf Taiwan"}) },
-            { tooltip: "Java Forum Nord<br>22 September 2026<br>Hannover, Germany<br><a href='https://javaforumnord.de/2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.3744779,9.7385532], {alt:"Hannover, Germany", title:"Java Forum Nord"}) },
-            { tooltip: "BED-Con<br>23-24 September 2026<br>Berlin, Germany<br><a href='https://bed-con.org/2026/home' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.5173885,13.3951309], {alt:"Berlin, Germany", title:"BED-Con"}) },
-            { tooltip: "JUG Saxony Day<br>25 September 2026<br>Radebeul, Germany<br><a href='https://jugsaxony.org/day/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.0999765,13.6767995], {alt:"Radebeul, Germany", title:"JUG Saxony Day"}) },
-            { tooltip: "Confitura<br>25-26 September 2026<br>Warsaw, Poland<br><a href='https://2026.confitura.pl' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.2319581,21.0067249], {alt:"Warsaw, Poland", title:"Confitura"}) },
-            { tooltip: "JAX London<br>5-9 October 2026<br>London, UK<br><a href='https://jaxlondon.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.5074456,-0.1277653], {alt:"London, UK", title:"JAX London"}) },
-            { tooltip: "Devoxx Belgium<br>5-9 October 2026<br>Antwerp, Belgium<br><a href='https://devoxx.be' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([51.2211097,4.3997081], {alt:"Antwerp, Belgium", title:"Devoxx Belgium"}) },
-            { tooltip: "JavaCro'26<br>11-14 October 2026<br>Rovinj, Croatia<br><a href='https://2026.javacro.hr/eng/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([45.08258,13.6343455], {alt:"Rovinj, Croatia", title:"JavaCro'26"}) },
-            { tooltip: "dev2next<br>12-15 October 2026<br>Lone Tree, CO, USA<br><a href='https://www.dev2next.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([39.5363034,-104.8855796], {alt:"Lone Tree, CO, USA", title:"dev2next"}) },
-            { tooltip: "BaselOne<br>14-15 October 2026<br>Basel, Switzerland<br><a href='https://baselone.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([47.5581077,7.5878261], {alt:"Basel, Switzerland", title:"BaselOne"}) },
-            { tooltip: "Ya!vaConf<br>19-20 October 2026<br>Warsaw, Poland<br><a href='https://yavaconf.com/en/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.2319581,21.0067249], {alt:"Warsaw, Poland", title:"Ya!vaConf"}) },
-            { tooltip: "jDD<br>20-21 October 2026<br>Krakow, Poland<br><a href='https://jdd.org.pl/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([50.0469432,19.9971534], {alt:"Krakow, Poland", title:"jDD"}) },
-            { tooltip: "JCON USA at IBM TechXchange<br>26-29 October 2026<br>Atlanta, GA<br><a href='https://2026.usa.jcon.one/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([33.7544657,-84.3898151], {alt:"Atlanta, GA", title:"JCON USA at IBM TechXchange"}) },
-            { tooltip: "J On The Beach<br>29-30 October 2026<br>Torremolinos, Spain<br><a href='https://www.jonthebeach.com/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([36.6242841,-4.4995448], {alt:"Torremolinos, Spain", title:"J On The Beach"}) },
-            { tooltip: "W-JAX<br>2-6 November 2026<br>Munich, Germany<br><a href='https://jax.de/muenchen/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([48.1371079,11.5753822], {alt:"Munich, Germany", title:"W-JAX"}) },
-            { tooltip: "Devoxx Morocco<br>4-5 November 2026<br>Casablanca, Morocco<br><a href='https://devoxx.ma/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([33.5945144,-7.6200284], {alt:"Casablanca, Morocco", title:"Devoxx Morocco"}) },
-            { tooltip: "Øredev<br>4-6 November 2026<br>Malmö, Sweden<br><a href='https://oredev.org/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([55.6052931,13.0001566], {alt:"Malmö, Sweden", title:"Øredev"}) },
-            { tooltip: "Heapcon<br>5-6 November 2026<br>Belgrade, Serbia<br><a href='https://heapcon.io/2026' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([44.8153318,20.4456588], {alt:"Belgrade, Serbia", title:"Heapcon"}) },
-            { tooltip: "Porto Tech Hub<br>10 November 2026<br>Porto, Portugal<br><a href='https://portotechhub.com/conference-2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([41.1502195,-8.6103497], {alt:"Porto, Portugal", title:"Porto Tech Hub"}) },
-            { tooltip: "XtremeJ Online Conference<br>03 November 2026<br>online<br><a href='https://xtremej.dev/2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"XtremeJ Online Conference"}) },
-            { tooltip: "J-Fall<br>11-12 November 2026<br>Ede, Netherlands<br><a href='https://jfall.nl' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([52.0716826,5.7455106], {alt:"Ede, Netherlands", title:"J-Fall"}) },
-            { tooltip: "ASF Community Over Code / ChurConf<br>18-19 November 2026<br>Sydney, Australia<br><a href='https://au.churconf.com' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([-33.8698439,151.2082848], {alt:"Sydney, Australia", title:"ASF Community Over Code / ChurConf"}) },
-            { tooltip: "Voxxed Days Thessaloniki<br>20-21 November 2026<br>Thessaloniki, Greece<br><a href='https://voxxeddays.com/thessaloniki/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([40.6403167,22.9352716], {alt:"Thessaloniki, Greece", title:"Voxxed Days Thessaloniki"}) },
-            { tooltip: "JJUG CCC 2026 Fall<br>28 November 2026<br>Tokyo, Japan<br><a href='https://www.java-users.jp/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([35.6768601,139.7638947], {alt:"Tokyo, Japan", title:"JJUG CCC 2026 Fall"}) },
-            { tooltip: "JakartaOne Livestream 2026<br>1 December 2026<br>online<br><a href='https://jakartaone.jakarta.ee/jakartaone-livestream-2026/' target='_blank' rel='noopener noreferrer' onmousedown='if (window.unbindTooltip) { window.unbindTooltip.unbind(); window.unbindTooltip = undefined; }'>Link</a>", marker: L.marker([0.0,0.0], {alt:"online", title:"JakartaOne Livestream 2026"}) }
-          ];
-          markers.forEach(function (marker) {
-            marker.marker.on('mouseover', function() {
-              marker.marker.bindTooltip(marker.tooltip, {permanent: true, interactive:true});
-              if (window.unbindTooltip && window.unbindTooltip.marker != marker) { window.unbindTooltip.unbind(); }
-              unbindTooltip = {                version: window.unbindTooltip && window.unbindTooltip.marker == marker ? window.unbindTooltip.version + 1 : 1,                marker: marker,                 unbind: function () { marker.marker.unbindTooltip(); window.unbindTooltip = undefined; }              };
-            });
-            marker.marker.on('mouseout', function() {
-              var version = window.unbindTooltip ? window.unbindTooltip.version : -1;
-              window.unbindTooltip && setTimeout(function () {
-                window.unbindTooltip && version == window.unbindTooltip.version && window.unbindTooltip.unbind();
-                window.unbindTooltip = undefined;
-              }, 3000);
-            });
+      (function(){
+        var MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+
+        /* "(Closes|Closed) 23 October 2026" or "October 23, 2026" -> timestamp, null if unparseable */
+        function parseDeadline(txt){
+          var m=txt.match(/(?:closes|closed)\s+([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?/i);
+          if(!m){
+            m=txt.match(/(?:closes|closed)\s+(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+),?\s*(\d{4})?/i);
+            if(m){ m=[m[0],m[2],m[1],m[3]]; }
+          }
+          if(!m) return null;
+          var mon=MONTHS.indexOf(m[1].toLowerCase());
+          if(mon<0) return null;
+          var yr=m[3]?parseInt(m[3],10):new Date().getFullYear();
+          return new Date(yr,mon,parseInt(m[2],10),23,59,59).getTime();
+        }
+
+        var isMap=document.body.contains(document.getElementById('map'));
+
+        /* pills: CFP status + hybrid format, stamped as data attrs for the filters */
+        if(!isMap){
+          document.querySelectorAll('tbody tr').forEach(function(tr){
+            var tds=tr.querySelectorAll('td');
+            if(tds.length<4) return;
+            /* the generator injects Country as the last column: CFP is second-to-last */
+            var cfp=tds[tds.length-2];
+            if(!cfp.querySelector('.pill')){
+              var lastTxt=cfp.textContent.toLowerCase();
+              var deadline=parseDeadline(lastTxt);
+              if(lastTxt.indexOf('closed')>=0){
+                tr.setAttribute('data-cfp','closed');
+                cfp.innerHTML='<span class="pill closed">CFP closed</span>';
+              }else if(deadline){
+                var soon=deadline-Date.now()<30*864e5;
+                tr.setAttribute('data-cfp',soon?'soon':'open');
+                cfp.innerHTML='<a href="'+cfp.querySelector('a').getAttribute('href')+'" target="_blank" rel="noopener">'+
+                  '<span class="pill '+(soon?'soon':'open')+'">'+(soon?'Closes soon':'CFP open')+'</span></a>';
+              }else if(lastTxt.trim()!=='-'&&cfp.querySelector('a')){
+                tr.setAttribute('data-cfp','open');
+                cfp.innerHTML='<a href="'+cfp.querySelector('a').getAttribute('href')+'" target="_blank" rel="noopener">'+
+                  '<span class="pill open">CFP open</span></a>';
+              }else{
+                tr.setAttribute('data-cfp','-');
+              }
+            }
+            var hybrid=tds[2].textContent.trim().toLowerCase();
+            tr.setAttribute('data-hybrid',hybrid==='yes'?'yes':'no');
+            if(hybrid==='yes'){ tds[2].innerHTML='<span class="pill hybrid">Hybrid</span>'; }
+            else if(hybrid==='no'){ tds[2].textContent='In-person'; }
           });
-          var group = L.featureGroup(markers.map(function (it) { return it.marker; })).addTo(map);
-          map.fitBounds(group.getBounds());
-          L.Control.textbox = L.Control.extend({
-            onAdd: function(map) {
-              var title = L.DomUtil.create('div');
-              title.id = 'map-title';
-              title.innerHTML = '<h1>Java Conferences Map</h1>'
-              return title;
-            },
-            onRemove: function(map) {}
+        }
+
+        /* filters */
+        var filters=document.querySelectorAll('.filters input,.filters select');
+        if(filters.length){
+          var noResults=document.getElementById('no-results');
+          function apply(){
+            var get=function(n){var el=document.querySelector('[data-filter="'+n+'"]');return el?el:null;};
+            var qEl=get('text'),cEl=get('country'),hEl=get('hybrid'),dEl=get('date'),sEl=get('soon'),cfpEl=get('cfp');
+            var q=qEl&&qEl.value?qEl.value.toLowerCase().trim():'';
+            var ctry=cEl&&cEl.value?cEl.value.toLowerCase().trim():'';
+            var hyb=hEl?hEl.value:'';
+            var dt=dEl&&dEl.value?dEl.value.toLowerCase().trim():'';
+            var soonOnly=sEl&&sEl.checked;
+            var cfp=cfpEl?cfpEl.value:'';
+            var visible=0;
+            document.querySelectorAll('tbody tr').forEach(function(tr){
+              var txt=((tr.innerText||tr.textContent)||'').toLowerCase();
+              var tds=tr.querySelectorAll('td');
+              var countryTd=tds.length?tds[tds.length-1]:null;
+              var countryTxt=countryTd?((countryTd.innerText||'')||'').toLowerCase():'';
+              var rowCfp=tr.getAttribute('data-cfp')||'-';
+              var cfpMatch=!cfp
+                ||rowCfp===cfp
+                ||(cfp==='open'&&(rowCfp==='open'||rowCfp==='soon'));
+              var ok=(!q||txt.indexOf(q)>=0)&&(!ctry||countryTxt.indexOf(ctry)>=0)
+                &&(!hyb||tr.getAttribute('data-hybrid')===hyb)
+                &&(!dt||txt.indexOf(dt)>=0)
+                &&(!soonOnly||rowCfp==='soon')
+                &&cfpMatch;
+              tr.style.display=ok?'':'none';
+              if(ok) visible++;
+            });
+            if(noResults) noResults.style.display=visible?'none':'block';
+          }
+          filters.forEach(function(el){
+            el.addEventListener('input',apply);
+            el.addEventListener('change',apply);
           });
-          L.control.textbox = function(opts) { return new L.Control.textbox(opts); }
-          L.control.textbox({position: 'topleft'}).addTo(map);      })();
+        }
+
+        /* sortable Date column: default ascending on load, click toggles asc/desc.
+           Rows carry a data-date ISO key (yyyy-MM-dd) stamped by the generator;
+           rows without one always sort last. */
+        document.querySelectorAll('section.year').forEach(function(section){
+          var table=section.querySelector('table');
+          var dateTh=section.querySelector('thead th:nth-child(4)');
+          if(!table||!dateTh||!table.tBodies.length) return;
+          dateTh.setAttribute('data-sort','');
+          dateTh.setAttribute('aria-sort','ascending');
+          dateTh.setAttribute('title','Sort by date');
+          var tbody=table.tBodies[0];
+          function sortRows(dir){
+            var rows=Array.prototype.slice.call(tbody.rows);
+            var dated=rows.filter(function(r){return r.getAttribute('data-date');});
+            var undated=rows.filter(function(r){return !r.getAttribute('data-date');});
+            dated.sort(function(a,b){
+              var ka=a.getAttribute('data-date'),kb=b.getAttribute('data-date');
+              return dir==='asc'?ka.localeCompare(kb):kb.localeCompare(ka);
+            });
+            dated.concat(undated).forEach(function(r){tbody.appendChild(r);});
+          }
+          dateTh.addEventListener('click',function(){
+            var next=dateTh.getAttribute('aria-sort')==='ascending'?'descending':'ascending';
+            dateTh.setAttribute('aria-sort',next);
+            sortRows(next);
+          });
+          sortRows('asc');
+        });
+      })();
     </script>
   </body>
 </html>
