@@ -8,6 +8,7 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 | Conference | Location | Hybrid | (Expected) Date | CFP Link |
 | --- | --- | ---: | ---: | --- |
 | [jChampions](https://jchampionsconf.com/index.html) | online | no | 21-26 January 2027 | [Link](https://sessionize.com/jchampions-conference-2027/) (Closed 28 October 2026)|
+| [Quarkus:Dev](https://github.com/quarkusio/quarkus/discussions/57248) | online | no | 2-3 February 2027 | [Link](https://sessionize.com/quarkusdev2027/) (Closes 04 December 2026) 🟢 |
 | [Jfokus](https://www.jfokus.se/) | Stockholm, Sweden | no | 8-10 February 2027 | [Link](https://sessionize.com/jfokus-2027/) (Closed 30 September 2026) |
 | [Voxxed Days Ticino](https://ticino.voxxeddays.ch/) | Lugano, Switzerland | no | 19 February 2027 | [Link](https://vdt27.cfp.dev/) (Closed 23 October 2026) |
 | [AI Software Factory Summit](https://moderne.ai/ai-software-factory/) | Miami, FL, USA | no | 22-24 February 2027 | [Link](https://sessionize.com/ai-software-factory-summit-2027) (Closed 30 September 2026) |
