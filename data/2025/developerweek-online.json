@@ -1,0 +1,11 @@
+{
+  "name": "DeveloperWeek Online",
+  "website": "https://www.developerweek.com",
+  "format": "online",
+  "startDate": "2025-02-18",
+  "endDate": "2025-02-20",
+  "cfp": {
+    "link": "https://sessionize.com/developerweek-2025/",
+    "closes": "2024-10-18"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "JConf Mexico",
+  "website": "https://jconf.mx/",
+  "format": "in-person",
+  "location": {
+    "city": "Guadalajara",
+    "country": "Mexico"
+  },
+  "startDate": "2025-06-07",
+  "cfp": {
+    "link": "https://sessionize.com/jconfmex-2025",
+    "closes": "2025-04-15"
+  }
+}

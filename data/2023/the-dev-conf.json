@@ -1,0 +1,10 @@
+{
+  "name": "The Dev Conf",
+  "website": "https://thedevconf.com",
+  "format": "in-person",
+  "location": {
+    "city": "Sao Paulo",
+    "country": "Brazil"
+  },
+  "startDate": "2023-08"
+}

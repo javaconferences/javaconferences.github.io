@@ -1,0 +1,14 @@
+{
+  "name": "J-Spring",
+  "website": "https://jspring.nl",
+  "format": "in-person",
+  "location": {
+    "city": "Utrecht",
+    "country": "The Netherlands"
+  },
+  "startDate": "2025-06-05",
+  "cfp": {
+    "link": "https://sessionize.com/jspring25",
+    "closes": "2025-04-15"
+  }
+}

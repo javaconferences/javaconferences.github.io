@@ -1,0 +1,11 @@
+{
+  "name": "GeeCON",
+  "website": "https://www.geecon.org",
+  "format": "in-person",
+  "location": {
+    "city": "Krakow",
+    "country": "Poland"
+  },
+  "startDate": "2023-04-19",
+  "endDate": "2023-04-21"
+}

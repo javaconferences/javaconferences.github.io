@@ -1,0 +1,15 @@
+{
+  "name": "ArchConf",
+  "website": "https://archconf.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "Clearwater",
+    "region": "FL",
+    "country": "USA"
+  },
+  "startDate": "2023-12-11",
+  "endDate": "2023-12-14",
+  "cfp": {
+    "link": "https://archconf.com/app/speaker-request"
+  }
+}

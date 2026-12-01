@@ -1,0 +1,14 @@
+{
+  "name": "JJUG CCC 2024 Spring",
+  "website": "https://ccc2024spring.java-users.jp/",
+  "format": "in-person",
+  "location": {
+    "city": "Tokyo",
+    "country": "Japan"
+  },
+  "startDate": "2024-06-16",
+  "cfp": {
+    "link": "https://sessionize.com/jjug-ccc-2024-spring/",
+    "closes": "2024-02-29"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "New England Software Symposium",
+  "website": "https://nofluffjuststuff.com/boston",
+  "format": "hybrid",
+  "location": {
+    "city": "Boston",
+    "region": "MA",
+    "country": "USA"
+  },
+  "startDate": "2025-05-08",
+  "endDate": "2025-05-09",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

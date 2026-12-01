@@ -1,0 +1,15 @@
+{
+  "name": "JavaZone",
+  "website": "https://2026.javazone.no/",
+  "format": "in-person",
+  "location": {
+    "city": "Lillestrøm",
+    "country": "Norway"
+  },
+  "startDate": "2026-09-02",
+  "endDate": "2026-09-03",
+  "cfp": {
+    "link": "https://2026.javazone.no/speaker/",
+    "closes": "2026-04-13"
+  }
+}

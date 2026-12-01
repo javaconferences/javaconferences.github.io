@@ -1,0 +1,15 @@
+{
+  "name": "Confitura",
+  "website": "https://2026.confitura.pl",
+  "format": "in-person",
+  "location": {
+    "city": "Warsaw",
+    "country": "Poland"
+  },
+  "startDate": "2026-09-25",
+  "endDate": "2026-09-26",
+  "cfp": {
+    "link": "https://app.confitura.pl/login",
+    "closes": "2026-06-07"
+  }
+}

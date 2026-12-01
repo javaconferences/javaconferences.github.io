@@ -1,0 +1,15 @@
+{
+  "name": "Devoxx Greece",
+  "website": "https://devoxx.gr/",
+  "format": "in-person",
+  "location": {
+    "city": "Athens",
+    "country": "Greece"
+  },
+  "startDate": "2027-04-15",
+  "endDate": "2027-04-17",
+  "cfp": {
+    "link": "https://dvgr27.cfp.dev/",
+    "closes": "2026-11-30"
+  }
+}

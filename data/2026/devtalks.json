@@ -1,0 +1,11 @@
+{
+  "name": "DevTalks",
+  "website": "https://devtalks.ro",
+  "format": "in-person",
+  "location": {
+    "city": "Bucharest",
+    "country": "Romania"
+  },
+  "startDate": "2026-06-03",
+  "endDate": "2026-06-04"
+}

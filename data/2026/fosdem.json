@@ -1,0 +1,11 @@
+{
+  "name": "FOSDEM",
+  "website": "https://fosdem.org/2026/",
+  "format": "in-person",
+  "location": {
+    "city": "Brussels",
+    "country": "Belgium"
+  },
+  "startDate": "2026-01-31",
+  "endDate": "2026-02-01"
+}

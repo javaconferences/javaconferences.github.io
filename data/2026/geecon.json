@@ -1,0 +1,15 @@
+{
+  "name": "GeeCON",
+  "website": "https://2026.geecon.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Krakow",
+    "country": "Poland"
+  },
+  "startDate": "2026-05-14",
+  "endDate": "2026-05-15",
+  "cfp": {
+    "link": "https://2026.geecon.org/cfp/",
+    "closes": "2026-01-30"
+  }
+}

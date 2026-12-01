@@ -1,0 +1,15 @@
+{
+  "name": "JPoint",
+  "website": "https://jpoint.ru/",
+  "format": "hybrid",
+  "location": {
+    "city": "Moscow",
+    "country": "Russia"
+  },
+  "startDate": "2025-04-03",
+  "endDate": "2025-04-04",
+  "cfp": {
+    "link": "https://jpoint.ru/callforpapers/",
+    "closes": "2025-01-14"
+  }
+}

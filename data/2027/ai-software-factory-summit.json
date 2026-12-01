@@ -1,0 +1,16 @@
+{
+  "name": "AI Software Factory Summit",
+  "website": "https://moderne.ai/ai-software-factory/",
+  "format": "in-person",
+  "location": {
+    "city": "Miami",
+    "region": "FL",
+    "country": "USA"
+  },
+  "startDate": "2027-02-22",
+  "endDate": "2027-02-24",
+  "cfp": {
+    "link": "https://sessionize.com/ai-software-factory-summit-2027",
+    "closes": "2026-09-30"
+  }
+}

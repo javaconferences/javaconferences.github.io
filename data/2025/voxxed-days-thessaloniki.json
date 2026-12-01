@@ -1,0 +1,15 @@
+{
+  "name": "Voxxed Days Thessaloniki",
+  "website": "https://voxxeddays.com/thessaloniki/",
+  "format": "in-person",
+  "location": {
+    "city": "Thessaloniki",
+    "country": "Greece"
+  },
+  "startDate": "2025-11-07",
+  "endDate": "2025-11-08",
+  "cfp": {
+    "link": "https://vdthess25.cfp.dev/",
+    "closes": "2025-06-20"
+  }
+}

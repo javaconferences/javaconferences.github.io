@@ -1,0 +1,11 @@
+{
+  "name": "JAX London",
+  "website": "https://jaxlondon.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "London",
+    "country": "United Kingdom"
+  },
+  "startDate": "2024-09-30",
+  "endDate": "2024-10-03"
+}

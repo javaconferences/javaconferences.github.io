@@ -1,0 +1,15 @@
+{
+  "name": "Øredev",
+  "website": "https://oredev.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Malmö",
+    "country": "Sweden"
+  },
+  "startDate": "2026-11-04",
+  "endDate": "2026-11-06",
+  "cfp": {
+    "link": "https://sessionize.com/oredev-2026/",
+    "closes": "2026-03-31"
+  }
+}

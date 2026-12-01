@@ -1,0 +1,15 @@
+{
+  "name": "Gateway Software Symposium",
+  "website": "https://nofluffjuststuff.com/stlouis",
+  "format": "hybrid",
+  "location": {
+    "city": "St. Louis",
+    "region": "MO",
+    "country": "USA"
+  },
+  "startDate": "2024-04-05",
+  "endDate": "2024-04-06",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Developer Week (DWX)",
+  "website": "https://www.developer-week.de/",
+  "format": "in-person",
+  "location": {
+    "city": "Nuremberg",
+    "country": "Germany"
+  },
+  "startDate": "2024-07-01",
+  "endDate": "2024-07-05"
+}

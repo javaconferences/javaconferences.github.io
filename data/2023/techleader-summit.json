@@ -1,0 +1,15 @@
+{
+  "name": "TechLeader Summit",
+  "website": "https://techleadersummit.io/",
+  "format": "hybrid",
+  "location": {
+    "city": "Clearwater",
+    "region": "FL",
+    "country": "USA"
+  },
+  "startDate": "2023-12-04",
+  "endDate": "2023-12-06",
+  "cfp": {
+    "link": "https://techleadersummit.io/app/contact/request"
+  }
+}

@@ -37,7 +37,7 @@ public class SiteGeneratorCommand implements Runnable {
 
     @RootConfiguration("site")
     public record Config(
-            @Property(value = "source", defaultValue = "\"README.adoc\"", documentation = "AsciiDoc source file holding the conferences.")
+            @Property(value = "source", defaultValue = "\"data\"", documentation = "Directory holding the conference data files (one sub-directory per year).")
             String source,
             @Property(value = "output", defaultValue = "\"target/pages\"", documentation = "Directory where the static site and JSON API are written.")
             String output) {

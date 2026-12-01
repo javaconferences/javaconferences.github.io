@@ -1,0 +1,15 @@
+{
+  "name": "Spring I/O",
+  "website": "https://springio.net/",
+  "format": "in-person",
+  "location": {
+    "city": "Valencia",
+    "country": "Spain"
+  },
+  "startDate": "2027-04-28",
+  "endDate": "2027-04-30",
+  "cfp": {
+    "link": "https://sessionize.com/spring-io-2027/",
+    "closes": "2027-02-05"
+  }
+}

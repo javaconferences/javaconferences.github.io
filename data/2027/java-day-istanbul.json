@@ -1,0 +1,14 @@
+{
+  "name": "Java Day Istanbul",
+  "website": "https://javaday.istanbul",
+  "format": "in-person",
+  "location": {
+    "city": "Istanbul",
+    "country": "Turkiye"
+  },
+  "startDate": "2027-04-17",
+  "cfp": {
+    "link": "https://bilgi711.wixforms.com/f/7479128754174821378",
+    "closes": "2026-10-31"
+  }
+}

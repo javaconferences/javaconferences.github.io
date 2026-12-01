@@ -1,0 +1,14 @@
+{
+  "name": "Java Forum Nord",
+  "website": "https://javaforumnord.de/2025/",
+  "format": "in-person",
+  "location": {
+    "city": "Hannover",
+    "country": "Germany"
+  },
+  "startDate": "2025-09-16",
+  "cfp": {
+    "link": "https://sessionize.com/java-forum-nord-2025/",
+    "closes": "2025-05-05"
+  }
+}

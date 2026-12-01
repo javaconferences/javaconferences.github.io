@@ -1,0 +1,14 @@
+{
+  "name": "Devoxx Belgium",
+  "website": "https://devoxx.be",
+  "format": "in-person",
+  "location": {
+    "city": "Antwerp",
+    "country": "Belgium"
+  },
+  "startDate": "2027-10-04",
+  "endDate": "2027-10-08",
+  "cfp": {
+    "opens": "2027-06-01"
+  }
+}

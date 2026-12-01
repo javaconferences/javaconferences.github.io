@@ -1,8 +1,5 @@
 package org.javaconference.generator;
 
-import io.yupiik.asciidoc.parser.Parser;
-import io.yupiik.asciidoc.parser.resolver.ContentResolver;
-import io.yupiik.asciidoc.renderer.html.AsciidoctorLikeHtmlRenderer;
 import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
 import io.yupiik.fusion.framework.build.api.scanning.Bean;
 import io.yupiik.fusion.framework.handlebars.HandlebarsCompiler;
@@ -12,10 +9,9 @@ import io.yupiik.fusion.json.JsonMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Year;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -29,8 +25,8 @@ import java.util.logging.Logger;
  * {@code api/conferences/latest.json} and {@code api/conferences/{year}.json}.
  *
  * <p>The page shell, styles and filter UI live in {@code src/main/resources/templates/base.html}
- * (Handlebars) and are rendered with {@link HandlebarsCompiler}; the per-year body is
- * produced by {@code AsciidoctorLikeHtmlRenderer}.
+ * (Handlebars) and are rendered with {@link HandlebarsCompiler}; the per-year tables are built
+ * directly from the conferences read from the {@code data/YYYY/*.json} files.
  */
 @Bean
 @ApplicationScoped
@@ -49,13 +45,13 @@ public class SiteGenerator {
     private final Logger logger = Logger.getLogger(getClass().getSimpleName());
     private final JsonMapper mapper;
     private final ConferenceReader conferenceReader;
-    private Path source;
     private final Path schemaJson;
     private final HandlebarsCompiler handlebars = new HandlebarsCompiler();
     private Template pageTemplate;
 
     private Map<Integer, List<Conference>> byYear;
     private Countries countries;
+    private LocalDate today;
 
     public SiteGenerator(final JsonMapper mapper, final ConferenceReader conferenceReader) {
         this.mapper = mapper;
@@ -63,58 +59,32 @@ public class SiteGenerator {
         this.schemaJson = Path.of("target/classes/META-INF/fusion/json/schemas.json");
     }
 
-    public void generate(final Path source, final Path output) throws Exception {
-        this.source = source;
-        byYear = conferenceReader.read(source);
+    public void generate(final Path dataDir, final Path output) throws Exception {
+        generate(dataDir, output, LocalDate.now());
+    }
+
+    /** Same as {@link #generate(Path, Path)} for a given "today" (CFP open/closed state and current years depend on it). */
+    void generate(final Path dataDir, final Path output, final LocalDate today) throws Exception {
+        this.today = today;
+        byYear = conferenceReader.read(dataDir);
         countries = new Countries();
         final int total = byYear.values().stream().mapToInt(List::size).sum();
         logger.info(() -> "Found #" + total + " conferences across " + byYear.size() + " years.");
 
         final var target = Files.createDirectories(output);
-        final var yearChunks = splitByYear(Files.readString(source));
         pageTemplate = compileTemplate();
 
         Files.writeString(target.resolve(".nojekyll"), "");
         Files.writeString(target.resolve("CNAME"), CUSTOM_DOMAIN);
-        Files.writeString(target.resolve("index.html"), index(yearChunks));
+        Files.writeString(target.resolve("index.html"), index());
         Files.writeString(target.resolve("map.html"), map());
         writeApi(target);
-        for (final var entry : byYear.entrySet()) {
-            if (entry.getKey() < Year.now().getValue()) {
-                Files.writeString(target.resolve(entry.getKey() + ".html"), archivePage(entry.getKey(), yearChunks.get(entry.getKey())));
+        for (final var year : byYear.keySet()) {
+            if (year < today.getYear()) {
+                Files.writeString(target.resolve(year + ".html"), archivePage(year));
             }
         }
         logger.info(() -> "Generation successful.");
-    }
-
-    // --- year chunking + AsciiDoc rendering -----------------------------------
-
-    /** Splits the Adoc source into {@code year -> raw section} chunks (level-1 sections with a 4-digit title). */
-    static Map<Integer, String> splitByYear(final String content) {
-        final var lines = content.split("\n", -1);
-        final var out = new LinkedHashMap<Integer, StringBuilder>();
-        Integer current = null;
-        for (final var line : lines) {
-            final var trimmed = line.strip();
-            if (trimmed.matches("=+ *\\d{4}")) {
-                current = Integer.parseInt(trimmed.replaceAll("[^0-9]", ""));
-                out.put(current, new StringBuilder());
-            } else if (current != null && !trimmed.startsWith("==")) {
-                out.get(current).append(line).append('\n');
-            }
-        }
-        final var map = new LinkedHashMap<Integer, String>();
-        out.forEach((k, v) -> map.put(k, v.toString()));
-        return map;
-    }
-
-    /** Renders an AsciiDoc source fragment to an HTML body via asciidoc-java. */
-    private String renderAdoc(final String ascii) {
-        final var parser = new Parser();
-        final var doc = parser.parse(ascii, new Parser.ParserContext(ContentResolver.of(source)));
-        final var renderer = new AsciidoctorLikeHtmlRenderer();
-        renderer.visit(doc);
-        return renderer.result();
     }
 
     // --- Handlebars rendering -------------------------------------------------
@@ -136,7 +106,7 @@ public class SiteGenerator {
         model.put("stats", heroStats());
         model.put("content", contentHtml);
         model.put("countries", countriesList());
-        model.put("year", Year.now().getValue());
+        model.put("year", today.getYear());
         model.put("siteBase", SITE_BASE);
         model.put("source", SOURCE_BASE);
         model.put("apiDocs", "api/index.html");
@@ -147,7 +117,7 @@ public class SiteGenerator {
 
     /** Hero statistics: editions listed, countries and CFPs open, over the current + next year. */
     private List<Map<String, String>> heroStats() {
-        final var thisYear = Year.now().getValue();
+        final var thisYear = today.getYear();
         return heroStats(pageContext(thisYear, thisYear + 1));
     }
 
@@ -170,9 +140,7 @@ public class SiteGenerator {
                 .filter(n -> n != null && !n.isBlank() && !"online".equalsIgnoreCase(n))
                 .distinct()
                 .count();
-        final long cfpOpen = confs.stream()
-                .filter(c -> c.cfp() != null && c.cfp().link() != null && !c.cfp().link().isBlank())
-                .count();
+        final long cfpOpen = confs.stream().filter(c -> CfpStatus.of(c, today).isOpen()).count();
         return List.of(
                 Map.of("key", "events", "value", Integer.toString(confs.size()), "label", "events"),
                 Map.of("key", "countries", "value", Long.toString(countries), "label", "countries"),
@@ -195,26 +163,22 @@ public class SiteGenerator {
                 .filter(n -> n != null && !n.isBlank() && !"online".equalsIgnoreCase(n))
                 .distinct()
                 .count();
-        final long cfpOpen = confs.stream()
-                .filter(c -> c.cfp() != null && c.cfp().link() != null && !c.cfp().link().isBlank())
-                .count();
+        final long cfpOpen = confs.stream().filter(c -> CfpStatus.of(c, today).isOpen()).count();
         return "{\"events\":" + confs.size() + ",\"countries\":" + countries + ",\"cfp\":" + cfpOpen + "}";
     }
 
-    private String index(final Map<Integer, String> yearChunks) {
-        final var thisYear = Year.now().getValue();
-        final var years = new TreeMap<Integer, String>(yearChunks);
+    private String index() {
+        final var thisYear = today.getYear();
 
         final var sb = new StringBuilder();
         final var nav = new StringBuilder();
-        years.keySet().stream()
+        byYear.keySet().stream()
                 .filter(y -> y < thisYear)
                 .forEach(y -> nav.append("<li><a href=\"").append(y).append(".html\">").append(y).append("</a></li>"));
 
         for (final var year : List.of(thisYear, thisYear + 1)) {
-            final var html = years.get(year);
-            if (html != null) {
-                sb.append(yearSection(year, injectCountryColumn(year, renderAdoc(html))));
+            if (byYear.containsKey(year)) {
+                sb.append(yearSection(year));
             }
         }
         if (nav.length() > 0) {
@@ -228,11 +192,11 @@ public class SiteGenerator {
                 Map.of("subtitle", "Upcoming Java conferences for " + thisYear + " and " + (thisYear + 1) + "."));
     }
 
-    private String archivePage(final int year, final String chunk) {
-        final var now = Year.now().getValue();
+    private String archivePage(final int year) {
+        final var now = today.getYear();
         final var sb = new StringBuilder();
-        if (chunk != null) {
-            sb.append(yearSection(year, injectCountryColumn(year, renderAdoc(chunk))));
+        if (byYear.containsKey(year)) {
+            sb.append(yearSection(year));
         } else {
             sb.append("<p>No conferences recorded for ").append(year).append(".</p>");
         }
@@ -258,7 +222,7 @@ public class SiteGenerator {
         final var sb = new StringBuilder();
         sb.append("<div class=\"map-controls\"><label for=\"map-year\">Year</label>")
                 .append("<select id=\"map-year\" aria-label=\"Select the year to display on the map\">");
-        final int now = Year.now().getValue();
+        final int now = today.getYear();
         sb.append("<option value=\"").append(now).append("+").append(now + 1)
                 .append("\" selected>").append(now).append(" + ").append(now + 1).append("</option>");
         byYear.keySet().stream()
@@ -403,14 +367,14 @@ if (select) {
     }
 
     /**
-     * Wraps the rendered AsciiDoc of a year into a {@code section.year} card with a heading
-     * (year + conference count) and an inner {@code .table-wrap} for horizontal scrolling on mobile.
+     * A {@code section.year} card: heading (year + conference count) and an inner {@code .table-wrap}
+     * for horizontal scrolling on mobile, holding the table of that year's conferences.
      */
-    private String yearSection(final int year, final String tableHtml) {
-        final int count = byYear.getOrDefault(year, List.of()).size();
+    private String yearSection(final int year) {
+        final var confs = byYear.getOrDefault(year, List.of());
         return "<section class=\"year\" id=\"y" + year + "\">" +
-                "<h2>" + year + " <span class=\"count\">" + count + " conferences</span></h2>" +
-                "<div class=\"table-wrap\">" + tableHtml + "</div>" +
+                "<h2>" + year + " <span class=\"count\">" + confs.size() + " conferences</span></h2>" +
+                "<div class=\"table-wrap\">" + table(confs) + "</div>" +
                 "</section>";
     }
 
@@ -547,119 +511,50 @@ if (select) {
                 "</html>\n";
     }
 
-    // --- country column -------------------------------------------------------
-
-    /** Injects a Country/flag column into a rendered AsciiDoc table for a given year. */
-    private String injectCountryColumn(final int year, final String html) {
-        final var confs = byYear.getOrDefault(year, List.of());
-        final var out = new StringBuilder();
-        int pos = 0;
-        int confIdx = 0;
-        while (true) {
-            final int thead = html.indexOf("<thead>", pos);
-            if (thead < 0) {
-                out.append(html.substring(pos));
-                break;
-            }
-            final int theadEnd = html.indexOf("</thead>", thead);
-            if (theadEnd < 0) {
-                throw new IllegalStateException("Missing </thead>");
-            }
-            final int headerRowEnd = html.indexOf("</tr>", thead);
-            out.append(html, pos, headerRowEnd)
-                    .append("<th>Country</th>")
-                    .append(html, headerRowEnd, theadEnd + "</thead>".length());
-            final int tbodyStart = html.indexOf("<tbody>", theadEnd);
-            final int bodyStart = tbodyStart < 0 ? theadEnd + "</thead>".length() : tbodyStart + "<tbody>".length();
-            int from = bodyStart;
-            while (true) {
-                final int endOfRow = html.indexOf("</tr>", from);
-                if (endOfRow < 0) {
-                    break;
-                }
-                final String sortKey = confIdx < confs.size() ? dateSortKey(confs.get(confIdx).date()) : null;
-                out.append(html, from, endOfRow)
-                        .append("<td>").append(confIdx < confs.size() ? countryCell(confs.get(confIdx)) : "").append("</td>")
-                        .append("</tr>");
-                if (sortKey != null) {
-                    stampRowAttribute(out, endOfRow, sortKey);
-                }
-                from = endOfRow + "</tr>".length();
-                confIdx++;
-            }
-            pos = from;
-        }
-        return out.toString();
-    }
+    // --- conference table -----------------------------------------------------
 
     /**
-     * Adds {@code data-date="&lt;isoKey&gt;"} to the opening {@code <tr>} tag of the row that just
-     * closed at {@code endOfRow}. The row opening tag is found by walking back from the last
-     * {@code <tr>} emission point in the builder.
+     * Renders the conferences of one year. Each row carries the attributes the page script relies on:
+     * {@code data-date} (ISO sort key), {@code data-cfp} (open/soon/closed/-) and {@code data-hybrid}.
      */
-    private void stampRowAttribute(final StringBuilder out, final int endOfRow, final String isoKey) {
-        final int rowOpen = out.lastIndexOf("<tr>");
-        if (rowOpen < 0) {
-            return;
+    private String table(final List<Conference> confs) {
+        final var sb = new StringBuilder();
+        sb.append("<table><thead><tr><th>Conference</th><th>Location</th><th>Format</th><th>Date</th><th>CFP</th><th>Country</th></tr></thead><tbody>");
+        for (final var c : confs) {
+            final var status = CfpStatus.of(c, today);
+            sb.append("<tr data-date=\"").append(ConferenceDates.sortKey(c.startDate()))
+                    .append("\" data-cfp=\"").append(status.attribute())
+                    .append("\" data-hybrid=\"").append(c.hybrid() ? "yes" : "no").append("\">")
+                    .append("<td><a href=\"").append(escape(c.link())).append("\">").append(escape(c.name())).append("</a></td>")
+                    .append("<td>").append(escape(c.locationName())).append("</td>")
+                    .append("<td>").append(c.hybrid() ? "<span class=\"pill hybrid\">Hybrid</span>" : "In-person").append("</td>")
+                    .append("<td>").append(escape(c.date())).append("</td>")
+                    .append("<td>").append(cfpCell(c, status)).append("</td>")
+                    .append("<td>").append(countryCell(c)).append("</td>")
+                    .append("</tr>");
         }
-        final var rowTag = new StringBuilder("<tr data-date=\"").append(isoKey).append("\">");
-        out.replace(rowOpen, rowOpen + "<tr>".length(), rowTag.toString());
+        return sb.append("</tbody></table>").toString();
     }
 
-    /**
-     * Reduces a human-readable conference date to an ISO {@code yyyy-MM-dd} sort key: the first
-     * day of the described range. Handles {@code 22-27 January 2026}, {@code 31 January-1 February 2026},
-     * {@code 5th November 2024}, en-dashes ({@code 17–19 March 2026}) and month-first variants.
-     * Returns null when no date can be extracted (the row then sorts last).
-     */
-    static String dateSortKey(final String date) {
-        if (date == null || date.isBlank()) {
-            return null;
-        }
-        final String lower = date.toLowerCase(java.util.Locale.ROOT).replace("\u2013", "-").replace("\u2014", "-");
-        // day range within a single month: "22-27 January 2026" -> start day
-        final var dayRange = java.util.regex.Pattern
-                .compile("(\\d{1,2})\\s*-\\s*(\\d{1,2})(?:st|nd|rd|th)?\\s+([a-z]+)\\s+(\\d{4})")
-                .matcher(lower);
-        if (dayRange.find()) {
-            final Integer month = monthIndex(dayRange.group(3));
-            if (month != null) {
-                return "%04d-%02d-%02d".formatted(Integer.parseInt(dayRange.group(4)), month, Integer.parseInt(dayRange.group(1)));
+    private String cfpCell(final Conference c, final CfpStatus status) {
+        final var cfp = c.cfp();
+        final var title = cfp.note().isBlank() ? "" : " title=\"" + escape(cfp.note()) + "\"";
+        return switch (status) {
+            case CLOSED -> "<span class=\"pill closed\"" + title + ">CFP closed</span>";
+            case OPEN, SOON -> {
+                final var pill = "<span class=\"pill " + (status == CfpStatus.SOON ? "soon" : "open") + "\"" + title + ">" +
+                        (status == CfpStatus.SOON ? "Closes soon" : "CFP open") + "</span>";
+                yield cfp.link().isBlank() ? pill
+                        : "<a href=\"" + escape(cfp.link()) + "\" target=\"_blank\" rel=\"noopener\">" + pill + "</a>";
             }
-            return null;
-        }
-        final var m = java.util.regex.Pattern
-                .compile("(\\d{1,2})(?:st|nd|rd|th)?\\s+([a-z]+)(?:\\s|-)+(\\d{1,2})(?:st|nd|rd|th)?\\s+([a-z]+)\\s+(\\d{4})")
-                .matcher(lower);
-        if (m.find()) {
-            final Integer startMonth = monthIndex(m.group(2));
-            final Integer endMonth = monthIndex(m.group(4));
-            if (startMonth != null && endMonth != null) {
-                return "%04d-%02d-%02d".formatted(Integer.parseInt(m.group(5)), startMonth, Integer.parseInt(m.group(1)));
+            case NONE -> {
+                if (!cfp.note().isBlank()) {
+                    yield escape(cfp.note());
+                }
+                yield cfp.startDate().isBlank() ? "-"
+                        : "Opens " + ConferenceDates.displayDay(ConferenceDates.parse(cfp.startDate(), false));
             }
-            return null;
-        }
-        final var simple = java.util.regex.Pattern
-                .compile("(\\d{1,2})(?:st|nd|rd|th)?\\s+([a-z]+)\\s+(\\d{4})")
-                .matcher(lower);
-        if (simple.find()) {
-            final Integer month = monthIndex(simple.group(2));
-            if (month != null) {
-                return "%04d-%02d-%02d".formatted(Integer.parseInt(simple.group(3)), month, Integer.parseInt(simple.group(1)));
-            }
-        }
-        return null;
-    }
-
-    private static Integer monthIndex(final String name) {
-        final String[] months = {"january", "february", "march", "april", "may", "june",
-                "july", "august", "september", "october", "november", "december"};
-        for (int i = 0; i < months.length; i++) {
-            if (months[i].equals(name)) {
-                return i + 1;
-            }
-        }
-        return null;
+        };
     }
 
     private String countryCell(final Conference c) {
@@ -681,7 +576,7 @@ if (select) {
     }
 
     private List<Conference> filterCurrent() {
-        final var now = Year.now().getValue();
+        final var now = today.getYear();
         final var out = new ArrayList<Conference>();
         final var thisYear = byYear.get(now);
         final var nextYear = byYear.get(now + 1);

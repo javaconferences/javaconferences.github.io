@@ -1,0 +1,15 @@
+{
+  "name": "BED-Con",
+  "website": "https://bed-con.org/2026/home",
+  "format": "in-person",
+  "location": {
+    "city": "Berlin",
+    "country": "Germany"
+  },
+  "startDate": "2026-09-23",
+  "endDate": "2026-09-24",
+  "cfp": {
+    "link": "https://sessionize.com/bed-con-2026/",
+    "closes": "2026-04-26"
+  }
+}

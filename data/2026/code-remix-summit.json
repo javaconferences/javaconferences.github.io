@@ -1,0 +1,16 @@
+{
+  "name": "Code Remix Summit",
+  "website": "https://coderemix.ai/",
+  "format": "in-person",
+  "location": {
+    "city": "Miami",
+    "region": "FL",
+    "country": "USA"
+  },
+  "startDate": "2026-05-11",
+  "endDate": "2026-05-13",
+  "cfp": {
+    "link": "https://sessionize.com/code-remix-summit-2026",
+    "closes": "2025-11-14"
+  }
+}

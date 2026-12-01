@@ -1,0 +1,16 @@
+{
+  "name": "JCON USA @ IBM TechXchange 2025",
+  "website": "https://usa.jcon.one/",
+  "format": "in-person",
+  "location": {
+    "city": "Orlando",
+    "region": "Florida",
+    "country": "USA"
+  },
+  "startDate": "2025-10-06",
+  "endDate": "2025-10-09",
+  "cfp": {
+    "link": "https://sessionize.com/jcon-ibm-techxchange-2025",
+    "closes": "2025-04-27"
+  }
+}

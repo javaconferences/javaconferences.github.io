@@ -1,0 +1,15 @@
+{
+  "name": "DeveloperWeek",
+  "website": "https://www.developerweek.com",
+  "format": "hybrid",
+  "location": {
+    "city": "San Francisco",
+    "country": "USA"
+  },
+  "startDate": "2024-02-21",
+  "endDate": "2024-02-23",
+  "cfp": {
+    "link": "https://www.developerweek.com/conference/call-for-speakers/",
+    "closes": "2023-09-22"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "DEVJVM 2027",
+  "website": "https://devjvm.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Barranquilla",
+    "country": "Colombia"
+  },
+  "startDate": "2027-04-10",
+  "cfp": {
+    "link": "https://sessionize.com/devjvm-2027",
+    "closes": "2026-12-18"
+  }
+}

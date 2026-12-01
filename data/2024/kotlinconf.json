@@ -1,0 +1,15 @@
+{
+  "name": "KotlinConf",
+  "website": "https://kotlinconf.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Copenhagen",
+    "country": "Denmark"
+  },
+  "startDate": "2024-05-22",
+  "endDate": "2024-05-24",
+  "cfp": {
+    "link": "https://sessionize.com/kotlinconf-2024/",
+    "closes": "2023-11-27"
+  }
+}

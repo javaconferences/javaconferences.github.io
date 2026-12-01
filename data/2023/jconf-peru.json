@@ -1,0 +1,14 @@
+{
+  "name": "JConf Peru",
+  "website": "https://jconfperu.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Lima",
+    "country": "Peru"
+  },
+  "startDate": "2023-12-02",
+  "cfp": {
+    "link": "https://sessionize.com/jconf-peru-2023/",
+    "closes": "2023-11-04"
+  }
+}

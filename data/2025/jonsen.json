@@ -1,0 +1,14 @@
+{
+  "name": "JOnsen",
+  "website": "https://www.jonsen.jp/",
+  "format": "in-person",
+  "location": {
+    "city": "Aomori",
+    "country": "Japan"
+  },
+  "startDate": "2025-06-13",
+  "endDate": "2025-06-15",
+  "cfp": {
+    "note": "Unconference, no CFP"
+  }
+}

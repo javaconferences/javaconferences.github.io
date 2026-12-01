@@ -1,0 +1,14 @@
+{
+  "name": "JConf Guatemala",
+  "website": "https://guate-jug.net/jconf2023",
+  "format": "in-person",
+  "location": {
+    "city": "Guatemala City",
+    "country": "Guatemala"
+  },
+  "startDate": "2023-08-05",
+  "cfp": {
+    "link": "https://www.papercall.io/jconf2023",
+    "closes": "2023-06-11"
+  }
+}

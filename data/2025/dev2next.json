@@ -1,0 +1,16 @@
+{
+  "name": "dev2next",
+  "website": "https://www.dev2next.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Colorado Springs",
+    "region": "CO",
+    "country": "USA"
+  },
+  "startDate": "2025-09-29",
+  "endDate": "2025-10-02",
+  "cfp": {
+    "link": "https://www.dev2next.com/cfp",
+    "closes": "2025-04-11"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "GeeCON Prague",
+  "website": "https://2023.geecon.cz/",
+  "format": "in-person",
+  "location": {
+    "city": "Prague",
+    "country": "Czech Republic"
+  },
+  "startDate": "2023-10-19",
+  "endDate": "2023-10-20",
+  "cfp": {
+    "link": "https://2023.geecon.cz/cfp/",
+    "closes": "2023-09-08"
+  }
+}

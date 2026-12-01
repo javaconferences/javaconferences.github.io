@@ -1,0 +1,15 @@
+{
+  "name": "Ya!vaConf",
+  "website": "https://yavaconf.com/en/",
+  "format": "hybrid",
+  "location": {
+    "city": "Warsaw",
+    "country": "Poland"
+  },
+  "startDate": "2025-12-04",
+  "endDate": "2025-12-05",
+  "cfp": {
+    "link": "https://forms.gle/nKreGcpfzx4zsLhU7",
+    "closes": "2025-09-30"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "JAX London",
+  "website": "https://jaxlondon.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "London",
+    "country": "UK"
+  },
+  "startDate": "2026-10-05",
+  "endDate": "2026-10-09",
+  "cfp": {
+    "link": "https://callforpapers.sandsmedia.com/",
+    "closes": "2026-04-13"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "oredev",
+  "website": "https://oredev.org",
+  "format": "in-person",
+  "location": {
+    "city": "Malmö",
+    "country": "Sweden"
+  },
+  "startDate": "2023-11-08",
+  "endDate": "2023-11-10",
+  "cfp": {
+    "link": "https://docs.google.com/forms/d/e/1FAIpQLSeagtEnnQhXve5TbubBrFgpxSMJa_wosPutqEdQOkNN9TAanQ/viewform"
+  }
+}

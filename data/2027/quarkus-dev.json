@@ -1,0 +1,11 @@
+{
+  "name": "Quarkus:Dev",
+  "website": "https://github.com/quarkusio/quarkus/discussions/57248",
+  "format": "online",
+  "startDate": "2027-02-02",
+  "endDate": "2027-02-03",
+  "cfp": {
+    "link": "https://sessionize.com/quarkusdev2027/",
+    "closes": "2026-12-04"
+  }
+}

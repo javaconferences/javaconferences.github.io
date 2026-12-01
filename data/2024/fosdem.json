@@ -1,0 +1,11 @@
+{
+  "name": "FOSDEM",
+  "website": "https://fosdem.org",
+  "format": "hybrid",
+  "location": {
+    "city": "Brussels",
+    "country": "Belgium"
+  },
+  "startDate": "2024-02-03",
+  "endDate": "2024-02-04"
+}

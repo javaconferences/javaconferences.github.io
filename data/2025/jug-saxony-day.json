@@ -1,0 +1,14 @@
+{
+  "name": "JUG Saxony Day",
+  "website": "https://jugsaxony.org/day/",
+  "format": "in-person",
+  "location": {
+    "city": "Dresden",
+    "country": "Germany"
+  },
+  "startDate": "2025-09-26",
+  "cfp": {
+    "link": "https://jugsaxony.org/day/callforpapers_en/",
+    "closes": "2025-04-15"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "JCConf Taiwan",
+  "website": "https://jcconf.tw/2023",
+  "format": "in-person",
+  "location": {
+    "city": "Taipei City",
+    "country": "Taiwan"
+  },
+  "startDate": "2023-10-06",
+  "cfp": {
+    "link": "https://pretalx.com/jcconf-2023/cfp",
+    "closes": "2023-07-16"
+  }
+}

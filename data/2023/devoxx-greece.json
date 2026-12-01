@@ -1,0 +1,11 @@
+{
+  "name": "Devoxx Greece",
+  "website": "https://devoxx.gr/",
+  "format": "in-person",
+  "location": {
+    "city": "Athens",
+    "country": "Greece"
+  },
+  "startDate": "2023-05-04",
+  "endDate": "2023-05-06"
+}

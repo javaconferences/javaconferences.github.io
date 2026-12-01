@@ -1,0 +1,15 @@
+{
+  "name": "GeeCON",
+  "website": "https://2024.geecon.org",
+  "format": "in-person",
+  "location": {
+    "city": "Krakow",
+    "country": "Poland"
+  },
+  "startDate": "2024-05-15",
+  "endDate": "2024-05-17",
+  "cfp": {
+    "link": "https://2024.geecon.org/cfp/",
+    "closes": "2024-01-31"
+  }
+}

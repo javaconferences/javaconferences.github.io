@@ -1,0 +1,15 @@
+{
+  "name": "DeveloperWeek",
+  "website": "https://www.developerweek.com",
+  "format": "hybrid",
+  "location": {
+    "city": "San Francisco",
+    "country": "USA"
+  },
+  "startDate": "2025-02-11",
+  "endDate": "2025-02-13",
+  "cfp": {
+    "link": "https://sessionize.com/developerweek-2025/",
+    "closes": "2024-10-18"
+  }
+}

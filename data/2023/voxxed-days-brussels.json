@@ -1,0 +1,10 @@
+{
+  "name": "Voxxed Days Brussels",
+  "website": "https://brussels.voxxeddays.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Brussels",
+    "country": "Belgium"
+  },
+  "startDate": "2023-05-23"
+}
