@@ -1,0 +1,14 @@
+{
+  "name": "JChateau",
+  "website": "https://www.jchateau.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Loire Valley",
+    "country": "France"
+  },
+  "startDate": "2027-03-10",
+  "endDate": "2027-03-14",
+  "cfp": {
+    "note": "Unconference, no CFP"
+  }
+}

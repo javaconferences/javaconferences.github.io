@@ -1,0 +1,11 @@
+{
+  "name": "jPrime",
+  "website": "https://jprime.io",
+  "format": "in-person",
+  "location": {
+    "city": "Sofia",
+    "country": "Bulgaria"
+  },
+  "startDate": "2023-05-30",
+  "endDate": "2023-05-31"
+}

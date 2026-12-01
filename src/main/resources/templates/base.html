@@ -326,61 +326,13 @@
         <span class="dotsep">&middot;</span>
         <a href="{{apiDocs}}">API docs</a>
       </div>
-      <div>Curated list of Java developer conferences, maintained in an AsciiDoc source of truth.</div>
+      <div>Curated list of Java developer conferences, maintained as JSON data files, one per conference.</div>
     </footer>
 
     <script>
       (function(){
-        var MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
-
-        /* "(Closes|Closed) 23 October 2026" or "October 23, 2026" -> timestamp, null if unparseable */
-        function parseDeadline(txt){
-          var m=txt.match(/(?:closes|closed)\s+([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?/i);
-          if(!m){
-            m=txt.match(/(?:closes|closed)\s+(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+),?\s*(\d{4})?/i);
-            if(m){ m=[m[0],m[2],m[1],m[3]]; }
-          }
-          if(!m) return null;
-          var mon=MONTHS.indexOf(m[1].toLowerCase());
-          if(mon<0) return null;
-          var yr=m[3]?parseInt(m[3],10):new Date().getFullYear();
-          return new Date(yr,mon,parseInt(m[2],10),23,59,59).getTime();
-        }
-
-        var isMap=document.body.contains(document.getElementById('map'));
-
-        /* pills: CFP status + hybrid format, stamped as data attrs for the filters */
-        if(!isMap){
-          document.querySelectorAll('tbody tr').forEach(function(tr){
-            var tds=tr.querySelectorAll('td');
-            if(tds.length<4) return;
-            /* the generator injects Country as the last column: CFP is second-to-last */
-            var cfp=tds[tds.length-2];
-            if(!cfp.querySelector('.pill')){
-              var lastTxt=cfp.textContent.toLowerCase();
-              var deadline=parseDeadline(lastTxt);
-              if(lastTxt.indexOf('closed')>=0){
-                tr.setAttribute('data-cfp','closed');
-                cfp.innerHTML='<span class="pill closed">CFP closed</span>';
-              }else if(deadline){
-                var soon=deadline-Date.now()<30*864e5;
-                tr.setAttribute('data-cfp',soon?'soon':'open');
-                cfp.innerHTML='<a href="'+cfp.querySelector('a').getAttribute('href')+'" target="_blank" rel="noopener">'+
-                  '<span class="pill '+(soon?'soon':'open')+'">'+(soon?'Closes soon':'CFP open')+'</span></a>';
-              }else if(lastTxt.trim()!=='-'&&cfp.querySelector('a')){
-                tr.setAttribute('data-cfp','open');
-                cfp.innerHTML='<a href="'+cfp.querySelector('a').getAttribute('href')+'" target="_blank" rel="noopener">'+
-                  '<span class="pill open">CFP open</span></a>';
-              }else{
-                tr.setAttribute('data-cfp','-');
-              }
-            }
-            var hybrid=tds[2].textContent.trim().toLowerCase();
-            tr.setAttribute('data-hybrid',hybrid==='yes'?'yes':'no');
-            if(hybrid==='yes'){ tds[2].innerHTML='<span class="pill hybrid">Hybrid</span>'; }
-            else if(hybrid==='no'){ tds[2].textContent='In-person'; }
-          });
-        }
+        /* Rows arrive fully rendered: the generator stamps data-cfp (open|soon|closed|-),
+           data-hybrid (yes|no) and data-date (ISO sort key) and renders the CFP/format pills. */
 
         /* filters */
         var filters=document.querySelectorAll('.filters input,.filters select');

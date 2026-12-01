@@ -1,0 +1,11 @@
+{
+  "name": "JNation",
+  "website": "https://jnation.pt/",
+  "format": "in-person",
+  "location": {
+    "city": "Coimbra",
+    "country": "Portugal"
+  },
+  "startDate": "2023-06-06",
+  "endDate": "2023-06-07"
+}

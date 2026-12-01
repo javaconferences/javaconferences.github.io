@@ -1,0 +1,15 @@
+{
+  "name": "JCON OpenBlend Slovenia",
+  "website": "https://slovenia.jcon.one",
+  "format": "in-person",
+  "location": {
+    "city": "Portorož",
+    "country": "Slovenia"
+  },
+  "startDate": "2024-05-29",
+  "endDate": "2024-05-31",
+  "cfp": {
+    "link": "https://sessionize.com/makeit-jcon-2024/",
+    "closes": "2024-02-03"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Voxxed Days Cluj",
+  "website": "https://romania.voxxeddays.com/voxxed-days-cluj-2024/",
+  "format": "in-person",
+  "location": {
+    "city": "Cluj-Napoca",
+    "country": "Romania"
+  },
+  "startDate": "2024-10-15",
+  "endDate": "2024-10-16",
+  "cfp": {
+    "link": "https://vdcluj24.cfp.dev/#/login"
+  }
+}

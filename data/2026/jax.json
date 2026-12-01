@@ -1,0 +1,15 @@
+{
+  "name": "JAX",
+  "website": "https://jax.de/mainz/",
+  "format": "hybrid",
+  "location": {
+    "city": "Mainz",
+    "country": "Germany"
+  },
+  "startDate": "2026-05-04",
+  "endDate": "2026-05-08",
+  "cfp": {
+    "link": "https://callforpapers.sandsmedia.com/",
+    "closes": "2025-11-01"
+  }
+}

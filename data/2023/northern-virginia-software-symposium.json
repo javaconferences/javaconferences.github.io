@@ -1,0 +1,15 @@
+{
+  "name": "Northern Virginia Software Symposium",
+  "website": "https://nofluffjuststuff.com/reston",
+  "format": "hybrid",
+  "location": {
+    "city": "Reston",
+    "region": "VA",
+    "country": "USA"
+  },
+  "startDate": "2023-10-13",
+  "endDate": "2023-10-14",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

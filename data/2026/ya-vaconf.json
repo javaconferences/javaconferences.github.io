@@ -1,0 +1,16 @@
+{
+  "name": "Ya!vaConf",
+  "website": "https://yavaconf.com/en/",
+  "format": "hybrid",
+  "location": {
+    "city": "Warsaw",
+    "country": "Poland"
+  },
+  "startDate": "2026-10-19",
+  "endDate": "2026-10-20",
+  "cfp": {
+    "link": "https://docs.google.com/forms/d/e/1FAIpQLSc9ITG71szuMVGbAUHrquGy4Fq6fgKvukKP10dWrqvMErmfqw/viewform",
+    "closes": "2026-08-23",
+    "note": "Alternative submission form: https://forms.gle/nKreGcpfzx4zsLhU7"
+  }
+}

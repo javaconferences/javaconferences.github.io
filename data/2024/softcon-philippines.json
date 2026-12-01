@@ -1,0 +1,15 @@
+{
+  "name": "SOFTCON Philippines",
+  "website": "https://softconph.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "Metro Manila",
+    "country": "Philippines"
+  },
+  "startDate": "2024-10-16",
+  "endDate": "2024-10-18",
+  "cfp": {
+    "link": "https://docs.google.com/forms/d/e/1FAIpQLSfCYSCDzHLW6B73U0wRFligAMSn_WmGQvA6I_1iX60QaJ3awQ/viewform",
+    "closes": "2024-05-30"
+  }
+}

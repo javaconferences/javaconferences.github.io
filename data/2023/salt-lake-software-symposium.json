@@ -1,0 +1,15 @@
+{
+  "name": "Salt Lake Software Symposium",
+  "website": "https://nofluffjuststuff.com/saltlakecity",
+  "format": "hybrid",
+  "location": {
+    "city": "Salt Lake City",
+    "region": "UT",
+    "country": "USA"
+  },
+  "startDate": "2023-11-03",
+  "endDate": "2023-11-04",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

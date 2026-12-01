@@ -1,0 +1,15 @@
+{
+  "name": "Twin Cities Software Symposium",
+  "website": "https://nofluffjuststuff.com/minneapolis",
+  "format": "hybrid",
+  "location": {
+    "city": "Minneapolis",
+    "region": "MN",
+    "country": "USA"
+  },
+  "startDate": "2023-10-20",
+  "endDate": "2023-10-21",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

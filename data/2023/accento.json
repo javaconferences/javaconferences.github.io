@@ -1,0 +1,15 @@
+{
+  "name": "Accento",
+  "website": "https://accento.dev",
+  "format": "in-person",
+  "location": {
+    "city": "Karlsruhe",
+    "country": "Germany"
+  },
+  "startDate": "2023-10-24",
+  "endDate": "2023-10-25",
+  "cfp": {
+    "link": "https://www.papercall.io/accento-2023",
+    "closes": "2023-04-01"
+  }
+}

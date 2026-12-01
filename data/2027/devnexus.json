@@ -1,0 +1,16 @@
+{
+  "name": "Devnexus",
+  "website": "https://devnexus.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Atlanta",
+    "region": "GA",
+    "country": "USA"
+  },
+  "startDate": "2027-03-29",
+  "endDate": "2027-03-31",
+  "cfp": {
+    "link": "https://sessionize.com/devnexus-2027/",
+    "closes": "2026-09-30"
+  }
+}

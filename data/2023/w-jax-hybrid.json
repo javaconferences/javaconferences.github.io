@@ -1,0 +1,15 @@
+{
+  "name": "W-JAX Hybrid",
+  "website": "https://jax.de/muenchen",
+  "format": "hybrid",
+  "location": {
+    "city": "Munich",
+    "country": "Germany"
+  },
+  "startDate": "2023-11-06",
+  "endDate": "2023-11-10",
+  "cfp": {
+    "link": "https://callforpapers.sandsmedia.com/",
+    "closes": "2023-05-15"
+  }
+}

@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.logging.Logger;
 
 /**
- * CLI command that re-resolves every distinct location in {@code README.adoc} through Nominatim and
+ * CLI command that re-resolves every distinct location in the {@code data/} files through Nominatim and
  * writes the merged result back to the committed growing cache ({@code locations-cache.properties}).
  *
  * <p>Locations already covered by the curated seed or the existing cache resolve offline; only unknown or
@@ -42,7 +42,7 @@ public class GeocodeRefreshCommand implements Runnable {
 
     @RootConfiguration("refresh-locations")
     public record Config(
-            @Property(value = "source", defaultValue = "\"README.adoc\"", documentation = "AsciiDoc source file holding the conferences.")
+            @Property(value = "source", defaultValue = "\"data\"", documentation = "Directory holding the conference data files (one sub-directory per year).")
             String source) {
     }
 }

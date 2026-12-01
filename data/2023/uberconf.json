@@ -1,0 +1,12 @@
+{
+  "name": "ÜberConf",
+  "website": "https://uberconf.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "Denver",
+    "region": "CO",
+    "country": "USA"
+  },
+  "startDate": "2023-07-18",
+  "endDate": "2023-07-21"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "JavaOne",
+  "website": "https://www.oracle.com/javaone/",
+  "format": "in-person",
+  "location": {
+    "city": "Redwood City",
+    "region": "CA",
+    "country": "USA"
+  },
+  "startDate": "2026-03-17",
+  "endDate": "2026-03-19",
+  "cfp": {
+    "link": "https://reg.rf.oracle.com/flow/oracle/javaone26/CWTCFP/cfpHome",
+    "closes": "2025-11-11"
+  }
+}

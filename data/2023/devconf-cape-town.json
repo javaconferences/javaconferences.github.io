@@ -1,0 +1,10 @@
+{
+  "name": "devconf Cape Town",
+  "website": "https://www.devconf.co.za/pretoria",
+  "format": "in-person",
+  "location": {
+    "city": "Cape Town",
+    "country": "South Africa"
+  },
+  "startDate": "2023-05-23"
+}

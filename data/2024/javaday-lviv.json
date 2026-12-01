@@ -1,0 +1,15 @@
+{
+  "name": "JavaDay Lviv",
+  "website": "https://www.javaday.org.ua/",
+  "format": "hybrid",
+  "location": {
+    "city": "Lviv",
+    "country": "Ukraine"
+  },
+  "startDate": "2024-06-14",
+  "endDate": "2024-06-15",
+  "cfp": {
+    "link": "https://www.papercall.io/java-day-lviv-2024",
+    "closes": "2024-04-06"
+  }
+}

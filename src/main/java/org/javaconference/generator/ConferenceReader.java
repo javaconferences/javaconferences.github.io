@@ -1,15 +1,5 @@
 package org.javaconference.generator;
 
-import io.yupiik.asciidoc.model.Body;
-import io.yupiik.asciidoc.model.Document;
-import io.yupiik.asciidoc.model.Element;
-import io.yupiik.asciidoc.model.Link;
-import io.yupiik.asciidoc.model.Paragraph;
-import io.yupiik.asciidoc.model.Section;
-import io.yupiik.asciidoc.model.Table;
-import io.yupiik.asciidoc.model.Text;
-import io.yupiik.asciidoc.parser.Parser;
-import io.yupiik.asciidoc.parser.resolver.ContentResolver;
 import io.yupiik.fusion.framework.api.container.Types;
 import io.yupiik.fusion.framework.api.scope.ApplicationScoped;
 import io.yupiik.fusion.framework.build.api.json.JsonModel;
@@ -32,20 +22,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static java.util.Locale.ROOT;
 
 /**
- * Parses the {@code README.adoc} source (AsciiDoc tables grouped by {@code == YYYY}
- * sections) and produces the full {@link Conference} list, tagging each conference
- * with the year of the section it lives in (the authoritative year, not parsed from
- * the free-text date column). Locations are geocoded through Nominatim, parsing the
+ * Reads the conference data files ({@code data/YYYY/*.json}, one {@link ConferenceData} per file),
+ * validates them and produces the full {@link Conference} list. The year is the name of the directory
+ * a file lives in (the authoritative year). Locations are geocoded through Nominatim, parsing the
  * response with {@link JsonMapper}.
  */
 @ApplicationScoped
@@ -55,11 +44,9 @@ public class ConferenceReader implements AutoCloseable {
     private static final int LOCATION_LOOKUP_ATTEMPTS = 6;
     private static final String STATIC_SEED_RESOURCE = "/locations.properties";
     static final Path DEFAULT_PERSISTED_CACHE = Path.of("locations-cache.properties");
-    private static final Pattern YEAR_DIGITS = Pattern.compile("^\\d{4}$");
-    private static final Pattern TITLE_DIGITS = Pattern.compile("[^0-9]");
-    private static final List<String> MONTHS = List.of(
-            "january", "february", "march", "april", "may", "june",
-            "july", "august", "september", "october", "november", "december");
+    private static final Pattern YEAR_DIRECTORY = Pattern.compile("\\d{4}");
+    private static final Pattern HTTP_URL = Pattern.compile("https?://\\S+");
+    private static final List<String> FORMATS = List.of("in-person", "hybrid", "online");
 
     private final Logger logger = Logger.getLogger(getClass().getSimpleName());
     private final JsonMapper json;
@@ -140,169 +127,174 @@ public class ConferenceReader implements AutoCloseable {
     }
 
     /**
-     * Reads the given AsciiDoc file and returns every conference found, geocoding
-     * the locations on the way (public Nominatim) while respecting its rate limit.
+     * Reads every {@code <dataDir>/YYYY/*.json} file and returns the conferences grouped by year, each
+     * year sorted by start date then name. Locations are geocoded on the way (public Nominatim) while
+     * respecting its rate limit.
      *
-     * @param source the README.adoc path
+     * @param dataDir the data directory holding one sub-directory per year
+     * @throws IllegalArgumentException listing every invalid file at once, so a contributor can fix them in one go
      */
-    public Map<Integer, List<Conference>> read(final Path source) throws IOException {
-        final var content = Files.readString(source, UTF_8);
-        final var doc = new Parser().parse(content, new Parser.ParserContext(ContentResolver.of(source)));
-        final var rows = collectRows(doc.body());
-        final var locations = new LocationCache();
-        final var grouped = new java.util.TreeMap<Integer, List<Conference>>();
-        for (final var row : rows) {
-            grouped.computeIfAbsent(row.year(), y -> new ArrayList<>()).add(toConference(row, locations));
+    public Map<Integer, List<Conference>> read(final Path dataDir) throws IOException {
+        if (!Files.isDirectory(dataDir)) {
+            throw new IllegalArgumentException("Data directory not found: " + dataDir);
         }
-        grouped.replaceAll((k, v) -> List.copyOf(v));
-        return Map.copyOf(grouped);
-    }
-
-    // --- AsciiDoc AST walking -------------------------------------------------
-
-    /** Collects (year, rawCells) pairs from every table in the document. */
-    private List<Row> collectRows(final Body body) {
-        final var out = new ArrayList<Row>();
-        walkSections(body.children(), null, out);
-        return out;
-    }
-
-    private void walkSections(final List<Element> elements, final Integer inheritedYear, final List<Row> out) {
-        for (final var element : elements) {
-            if (element instanceof Section section) {
-                final var year = sectionYear(section.title(), inheritedYear);
-                walkSections(section.children(), year, out);
-            } else if (inheritedYear != null && element instanceof Table table) {
-                for (final var row : table.elements()) {
-                    if (row.isEmpty() || isHeader(row)) {
-                        continue;
+        final var errors = new ArrayList<String>();
+        final var parsed = new TreeMap<Integer, List<Parsed>>();
+        try (final var years = Files.list(dataDir)) {
+            for (final var yearDir : years.filter(Files::isDirectory).sorted().toList()) {
+                final var dirName = yearDir.getFileName().toString();
+                if (!YEAR_DIRECTORY.matcher(dirName).matches()) {
+                    errors.add(yearDir + ": directory name must be a 4-digit year");
+                    continue;
+                }
+                final int year = Integer.parseInt(dirName);
+                try (final var files = Files.list(yearDir)) {
+                    for (final var file : files.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                        try {
+                            parsed.computeIfAbsent(year, y -> new ArrayList<>()).add(parse(file, year));
+                        } catch (final IllegalArgumentException e) {
+                            errors.add(file + ": " + e.getMessage());
+                        }
                     }
-                    if (row.size() != 5) {
-                        // Defensive: a row whose cell count differs from the canonical 5-column layout
-                        // (e.g. a stray extra column) would otherwise shift every subsequent column and
-                        // geocode the conference name as if it were the location. Skip it and flag it.
-                        logger.warning(() -> "Skipping row with unexpected cell count " + row.size() +
-                                " (expected 5): [" +
-                                row.stream().map(this::textOf).collect(java.util.stream.Collectors.joining(" | ")) + "]");
-                        continue;
-                    }
-                    out.add(new Row(inheritedYear, row));
                 }
             }
         }
+        if (!errors.isEmpty()) {
+            throw new IllegalArgumentException(errors.size() + " invalid data file(s):\n  " + String.join("\n  ", errors));
+        }
+
+        final var locations = new LocationCache();
+        final var grouped = new TreeMap<Integer, List<Conference>>();
+        parsed.forEach((year, items) -> grouped.put(year, items.stream()
+                .sorted(java.util.Comparator.comparing((Parsed it) -> ConferenceDates.sortKey(it.data().startDate()))
+                        .thenComparing(it -> it.data().name(), String.CASE_INSENSITIVE_ORDER))
+                .map(it -> toConference(it.data(), it.locationName(), locations))
+                .toList()));
+        return java.util.Collections.unmodifiableMap(grouped); // keeps the years sorted
     }
 
-    private boolean isHeader(final List<Element> row) {
-        final var first = textOf(row.get(0));
-        return first.isBlank() || "Conference".equalsIgnoreCase(first);
+    // --- data file -> validated model ----------------------------------------
+
+    private Parsed parse(final Path file, final int year) {
+        final ConferenceData data;
+        try {
+            data = json.fromBytes(ConferenceData.class, Files.readAllBytes(file));
+        } catch (final IOException | RuntimeException e) {
+            throw new IllegalArgumentException("not a valid conference JSON document: " + e.getMessage(), e);
+        }
+        return new Parsed(data, validate(data, year));
     }
 
-    /** Extracts the 4-digit year from a section title, else falls back to the parent year. */
-    private Integer sectionYear(final Element title, final Integer inheritedYear) {
-        final var digits = TITLE_DIGITS.matcher(textOf(title)).replaceAll("");
-        if (YEAR_DIGITS.matcher(digits).matches()) {
-            final var year = Integer.parseInt(digits);
-            if (year >= 2000 && year <= 2100) {
-                return year;
+    /** Validates the data and returns the location name used for display and geocoding. */
+    private String validate(final ConferenceData data, final int year) {
+        require(data.name(), "name");
+        require(data.website(), "website");
+        requireUrl(data.website(), "website");
+
+        final var format = data.format() == null || data.format().isBlank() ? "in-person" : data.format();
+        if (!FORMATS.contains(format)) {
+            throw new IllegalArgumentException("format must be one of " + FORMATS + " but was '" + format + "'");
+        }
+        final String locationName;
+        if ("online".equals(format)) {
+            if (data.location() != null) {
+                throw new IllegalArgumentException("an online conference must not have a location");
+            }
+            locationName = "online";
+        } else {
+            if (data.location() == null) {
+                throw new IllegalArgumentException("location is required unless the format is 'online'");
+            }
+            require(data.location().city(), "location.city");
+            require(data.location().country(), "location.country");
+            locationName = Stream.of(data.location().city(), data.location().region(), data.location().country())
+                    .filter(it -> it != null && !it.isBlank())
+                    .map(String::strip)
+                    .collect(java.util.stream.Collectors.joining(", "));
+        }
+
+        require(data.startDate(), "startDate");
+        final var start = date(data.startDate(), true, "startDate");
+        var end = ConferenceDates.last(data.startDate(), null);
+        if (data.endDate() != null && !data.endDate().isBlank()) {
+            if (ConferenceDates.isMonthOnly(data.startDate())) {
+                throw new IllegalArgumentException("endDate needs a full startDate (yyyy-MM-dd), not a month");
+            }
+            end = date(data.endDate(), false, "endDate");
+            if (end.isBefore(start)) {
+                throw new IllegalArgumentException("endDate " + end + " is before startDate " + start);
             }
         }
-        return inheritedYear;
+        if (start.getYear() != year && end.getYear() != year) {
+            throw new IllegalArgumentException("dates " + start + ".." + end + " do not belong in the " + year + " directory");
+        }
+
+        final var cfp = data.cfp();
+        if (cfp != null) {
+            if (cfp.link() != null && !cfp.link().isBlank()) {
+                requireUrl(cfp.link(), "cfp.link");
+            }
+            final var opens = optionalDate(cfp.opens(), "cfp.opens");
+            final var closes = optionalDate(cfp.closes(), "cfp.closes");
+            if (opens != null && closes != null && closes.isBefore(opens)) {
+                throw new IllegalArgumentException("cfp.closes " + closes + " is before cfp.opens " + opens);
+            }
+        }
+        return locationName;
     }
 
-    // --- Row -> Conference ---------------------------------------------------
+    private static void require(final String value, final String field) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(field + " is required");
+        }
+    }
 
-    private Conference toConference(final Row row, final LocationCache locations) {
-        final var cells = row.cells();
-        final var locationName = cellText(cells.get(1));
+    private static void requireUrl(final String value, final String field) {
+        if (!HTTP_URL.matcher(value.strip()).matches()) {
+            throw new IllegalArgumentException(field + " must be an http(s) URL but was '" + value + "'");
+        }
+    }
+
+    private static java.time.LocalDate date(final String value, final boolean monthAllowed, final String field) {
+        try {
+            return ConferenceDates.parse(value, monthAllowed);
+        } catch (final IllegalArgumentException e) {
+            throw new IllegalArgumentException(field + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static java.time.LocalDate optionalDate(final String value, final String field) {
+        return value == null || value.isBlank() ? null : date(value, false, field);
+    }
+
+    // --- model -> API record ---------------------------------------------------
+
+    private Conference toConference(final ConferenceData data, final String locationName, final LocationCache locations) {
+        final var cfp = data.cfp();
+        final var end = ConferenceDates.last(data.startDate(), data.endDate());
         return new Conference(
-                cellText(cells.get(0)),
-                cellLink(cells.get(0)),
+                data.name().strip(),
+                data.website().strip(),
                 locationName,
                 locations.resolve(locationName),
-                "yes".equalsIgnoreCase(cellText(cells.get(2))) || "true".equalsIgnoreCase(cellText(cells.get(2))),
-                cellText(cells.get(3)),
-                new Conference.CfP(parseCfpLink(cells.get(4)), parseCfpEndDate(cellText(cells.get(4)))));
+                "hybrid".equals(data.format()),
+                ConferenceDates.display(data.startDate(), data.endDate()),
+                data.startDate(),
+                end.toString().substring(0, ConferenceDates.isMonthOnly(data.startDate()) ? 7 : 10),
+                new Conference.CfP(
+                        blank(cfp == null ? null : cfp.link()),
+                        blank(cfp == null ? null : cfp.opens()),
+                        blank(cfp == null ? null : cfp.closes()),
+                        blank(cfp == null ? null : cfp.note())));
     }
 
-    private String parseCfpLink(final Element cell) {
-        final var text = cellText(cell);
-        if (text.isBlank() || "-".equals(text) || text.startsWith("Unconference") || text.startsWith("By invitation")
-                || text.startsWith("TBA") || text.startsWith("Not open") || text.startsWith("Opens")) {
-            return "";
-        }
-        return cellLink(cell);
-    }
-
-    private String parseCfpEndDate(final String text) {
-        if (text == null || text.isBlank()) {
-            return "";
-        }
-        final var lower = text.toLowerCase(ROOT);
-        final int close = lower.indexOf("closed");
-        if (close < 0) {
-            return "";
-        }
-        final int pClose = lower.indexOf(')', close);
-        if (pClose < 0) {
-            return "";
-        }
-        final var after = text.substring(close + "closed".length(), pClose).strip();
-        if (after.isBlank()) {
-            return "";
-        }
-        for (final var month : MONTHS) {
-            if (lower.contains(month)) {
-                return after;
-            }
-        }
-        return "";
-    }
-
-    // --- cell AST -> text / link ---------------------------------------------
-
-    private String cellText(final Element cell) {
-        final var sb = new StringBuilder();
-        appendText(cell, sb);
-        return sb.toString().strip();
-    }
-
-    private String textOf(final Element element) {
-        if (element instanceof Text text) {
-            return text.value();
-        }
-        return cellText(element);
-    }
-
-    private void appendText(final Element element, final StringBuilder sb) {
-        if (element instanceof Text text) {
-            sb.append(text.value());
-        } else if (element instanceof Link link) {
-            appendText(link.label(), sb);
-        } else if (element instanceof Paragraph paragraph) {
-            paragraph.children().forEach(it -> appendText(it, sb));
-        }
-    }
-
-    private String cellLink(final Element cell) {
-        final var ref = new AtomicReference<String>();
-        appendLink(cell, ref);
-        return ref.get() == null ? "" : ref.get();
-    }
-
-    private void appendLink(final Element element, final AtomicReference<String> ref) {
-        if (ref.get() != null) {
-            return;
-        }
-        if (element instanceof Link link) {
-            ref.set(link.url());
-        } else if (element instanceof Paragraph paragraph) {
-            paragraph.children().forEach(it -> appendLink(it, ref));
-        }
+    private static String blank(final String value) {
+        return value == null ? "" : value.strip();
     }
 
     // --- helpers -------------------------------------------------------------
 
-    private record Row(int year, List<Element> cells) {
+    private record Parsed(ConferenceData data, String locationName) {
     }
 
     @JsonModel

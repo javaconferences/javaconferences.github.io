@@ -1,0 +1,15 @@
+{
+  "name": "DeveloperWeek",
+  "website": "https://www.developerweek.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "San Jose",
+    "region": "CA",
+    "country": "USA"
+  },
+  "startDate": "2026-02-18",
+  "endDate": "2026-02-20",
+  "cfp": {
+    "link": "https://www.developerweek.com/speakers/apply-to-speak/"
+  }
+}

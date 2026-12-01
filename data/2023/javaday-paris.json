@@ -1,0 +1,10 @@
+{
+  "name": "JavaDay Paris",
+  "website": "https://javaday.parisjug.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Paris",
+    "country": "France"
+  },
+  "startDate": "2023-06-01"
+}

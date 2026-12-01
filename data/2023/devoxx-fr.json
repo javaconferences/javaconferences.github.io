@@ -1,0 +1,11 @@
+{
+  "name": "Devoxx FR",
+  "website": "https://www.devoxx.fr/",
+  "format": "in-person",
+  "location": {
+    "city": "Paris",
+    "country": "France"
+  },
+  "startDate": "2023-04-12",
+  "endDate": "2023-04-14"
+}

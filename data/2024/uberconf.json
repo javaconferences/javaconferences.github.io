@@ -1,0 +1,15 @@
+{
+  "name": "UberConf",
+  "website": "https://uberconf.com/",
+  "format": "hybrid",
+  "location": {
+    "city": "Denver",
+    "region": "CO",
+    "country": "USA"
+  },
+  "startDate": "2024-07-16",
+  "endDate": "2024-07-19",
+  "cfp": {
+    "link": "https://uberconf.com/app/speaker-request"
+  }
+}

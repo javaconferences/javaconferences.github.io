@@ -1,0 +1,9 @@
+{
+  "name": "Devoxx UA",
+  "website": "https://devoxx.com.ua/",
+  "format": "online",
+  "startDate": "2023-09-22",
+  "cfp": {
+    "link": "https://dvua23.cfp.dev/#/login"
+  }
+}

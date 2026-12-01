@@ -1,0 +1,16 @@
+{
+  "name": "KCDC",
+  "website": "https://www.kcdc.info/",
+  "format": "in-person",
+  "location": {
+    "city": "Kansas City",
+    "region": "MO",
+    "country": "USA"
+  },
+  "startDate": "2025-08-13",
+  "endDate": "2025-08-15",
+  "cfp": {
+    "link": "https://sessionize.com/kcdc-2025",
+    "closes": "2025-02-22"
+  }
+}

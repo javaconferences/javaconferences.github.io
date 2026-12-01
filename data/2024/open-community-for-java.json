@@ -1,0 +1,15 @@
+{
+  "name": "Open Community for Java",
+  "website": "https://www.ocxconf.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Mainz",
+    "country": "Germany"
+  },
+  "startDate": "2024-10-22",
+  "endDate": "2024-10-24",
+  "cfp": {
+    "link": "https://www-eur.cvent.com/c/abstracts/193e1fad-7c1d-4be4-8d3e-a086e8d42efe",
+    "closes": "2024-06-10"
+  }
+}

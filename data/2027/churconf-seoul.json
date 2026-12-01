@@ -1,0 +1,15 @@
+{
+  "name": "ChurConf Seoul",
+  "website": "https://kr.churconf.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Seoul",
+    "country": "South Korea"
+  },
+  "startDate": "2027-04-03",
+  "cfp": {
+    "link": "https://docs.google.com/forms/d/e/1FAIpQLSf3h27blnyEaWfL9VgLUKcJw9_I3aPYJ283QtoNQWg733NqWw/viewform",
+    "opens": "2026-10-15",
+    "closes": "2026-12-15"
+  }
+}

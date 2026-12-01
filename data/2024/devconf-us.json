@@ -1,0 +1,16 @@
+{
+  "name": "DevConf.US",
+  "website": "https://www.devconf.info/us/",
+  "format": "in-person",
+  "location": {
+    "city": "Boston",
+    "region": "MA",
+    "country": "USA"
+  },
+  "startDate": "2024-08-14",
+  "endDate": "2024-08-16",
+  "cfp": {
+    "link": "https://pretalx.com/devconf-us-2024/cfp",
+    "closes": "2024-04-22"
+  }
+}

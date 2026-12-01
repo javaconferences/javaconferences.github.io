@@ -1,0 +1,15 @@
+{
+  "name": "JConf Dominicana",
+  "website": "https://jconfdominicana.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Santiago",
+    "country": "Dominican Republic"
+  },
+  "startDate": "2026-07-17",
+  "endDate": "2026-07-18",
+  "cfp": {
+    "link": "https://bit.ly/jconfdominicana-cfp-2026",
+    "closes": "2026-03-18"
+  }
+}

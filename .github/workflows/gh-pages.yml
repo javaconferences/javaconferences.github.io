@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # CFP open/closed status is derived from the dates in data/ at build time, so rebuild daily
+    # to flip a CFP to closed the day after its deadline (replaces the former check-cfp job).
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 jobs:

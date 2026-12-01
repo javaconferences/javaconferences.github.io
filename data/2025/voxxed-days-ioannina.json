@@ -1,0 +1,14 @@
+{
+  "name": "Voxxed Days Ioannina",
+  "website": "https://ioannina.voxxeddays.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Ioannina",
+    "country": "Greece"
+  },
+  "startDate": "2025-05-30",
+  "cfp": {
+    "link": "https://vdloa25.cfp.dev/",
+    "closes": "2025-02-28"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Spring I/O",
+  "website": "https://2023.springio.net",
+  "format": "in-person",
+  "location": {
+    "city": "Barcelona",
+    "country": "Spain"
+  },
+  "startDate": "2023-05-18",
+  "endDate": "2023-05-19"
+}

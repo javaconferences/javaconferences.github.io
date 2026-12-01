@@ -1,0 +1,15 @@
+{
+  "name": "BaselOne",
+  "website": "https://baselone.org/",
+  "format": "in-person",
+  "location": {
+    "city": "Basel",
+    "country": "Switzerland"
+  },
+  "startDate": "2026-10-14",
+  "endDate": "2026-10-15",
+  "cfp": {
+    "link": "https://sessionize.com/baselone-2026/",
+    "closes": "2026-04-30"
+  }
+}

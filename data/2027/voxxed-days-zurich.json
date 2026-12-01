@@ -1,0 +1,14 @@
+{
+  "name": "Voxxed Days Zurich",
+  "website": "https://zurich.voxxeddays.ch/",
+  "format": "in-person",
+  "location": {
+    "city": "Zurich",
+    "country": "Switzerland"
+  },
+  "startDate": "2027-03-09",
+  "cfp": {
+    "link": "https://vdz27.cfp.dev/",
+    "closes": "2026-10-23"
+  }
+}

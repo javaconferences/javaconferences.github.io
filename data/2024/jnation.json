@@ -1,0 +1,15 @@
+{
+  "name": "JNation",
+  "website": "https://jnation.pt/",
+  "format": "hybrid",
+  "location": {
+    "city": "Coimbra",
+    "country": "Portugal"
+  },
+  "startDate": "2024-06-04",
+  "endDate": "2024-06-05",
+  "cfp": {
+    "link": "https://sessionize.com/jnation-2024/",
+    "closes": "2024-01-31"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "JavaOne",
+  "website": "https://www.oracle.com/javaone/",
+  "format": "in-person",
+  "location": {
+    "city": "Redwood Shores",
+    "region": "CA",
+    "country": "USA"
+  },
+  "startDate": "2025-03-17",
+  "endDate": "2025-03-20",
+  "cfp": {
+    "link": "https://reg.rf.oracle.com/flow/oracle/javaone25/JavaOne25CFP/cfpHome",
+    "closes": "2024-10-16"
+  }
+}

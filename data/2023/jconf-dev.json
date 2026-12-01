@@ -1,0 +1,11 @@
+{
+  "name": "jconf.dev",
+  "website": "https://2022.jconf.dev",
+  "format": "in-person",
+  "location": {
+    "city": "Chicago",
+    "region": "IL",
+    "country": "USA"
+  },
+  "startDate": "2023-09"
+}

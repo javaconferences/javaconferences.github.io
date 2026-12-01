@@ -1,0 +1,14 @@
+{
+  "name": "JJUG CCC 2024 Fall",
+  "website": "https://ccc2024fall.java-users.jp/",
+  "format": "in-person",
+  "location": {
+    "city": "Tokyo",
+    "country": "Japan"
+  },
+  "startDate": "2024-10-27",
+  "cfp": {
+    "link": "https://sessionize.com/jjug-ccc-2024-fall/",
+    "closes": "2024-09-03"
+  }
+}

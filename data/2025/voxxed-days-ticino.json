@@ -1,0 +1,14 @@
+{
+  "name": "Voxxed Days Ticino",
+  "website": "https://ticino.voxxeddays.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Lugano",
+    "country": "Switzerland"
+  },
+  "startDate": "2025-01-17",
+  "cfp": {
+    "link": "https://vdt25.cfp.dev/",
+    "closes": "2024-10-28"
+  }
+}

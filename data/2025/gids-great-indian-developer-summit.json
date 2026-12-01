@@ -1,0 +1,15 @@
+{
+  "name": "GIDS (Great Indian Developer Summit)",
+  "website": "https://developersummit.com",
+  "format": "in-person",
+  "location": {
+    "city": "Bangalore",
+    "country": "India"
+  },
+  "startDate": "2025-04-22",
+  "endDate": "2025-04-25",
+  "cfp": {
+    "link": "https://form.jotform.com/developersummit/gids-2024-call-for-proposals",
+    "closes": "2024-09-30"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Jfokus",
+  "website": "https://www.jfokus.se/",
+  "format": "in-person",
+  "location": {
+    "city": "Stockholm",
+    "country": "Sweden"
+  },
+  "startDate": "2026-02-02",
+  "endDate": "2026-02-04",
+  "cfp": {
+    "link": "https://sessionize.com/jfokus-2026",
+    "closes": "2025-09-30"
+  }
+}

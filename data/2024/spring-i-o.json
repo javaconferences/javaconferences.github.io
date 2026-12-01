@@ -1,0 +1,15 @@
+{
+  "name": "Spring I/O",
+  "website": "https://2024.springio.net/",
+  "format": "in-person",
+  "location": {
+    "city": "Barcelona",
+    "country": "Spain"
+  },
+  "startDate": "2024-05-30",
+  "endDate": "2024-05-31",
+  "cfp": {
+    "link": "https://sessionize.com/spring-io-2024/",
+    "closes": "2024-02-18"
+  }
+}

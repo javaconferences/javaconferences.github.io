@@ -1,0 +1,16 @@
+{
+  "name": "ConFoo Montreal",
+  "website": "https://confoo.ca/en/2027/",
+  "format": "in-person",
+  "location": {
+    "city": "Montreal",
+    "region": "QC",
+    "country": "Canada"
+  },
+  "startDate": "2027-02-24",
+  "endDate": "2027-02-26",
+  "cfp": {
+    "link": "https://confoo.ca/en/2027/call-for-papers",
+    "closes": "2026-09-20"
+  }
+}

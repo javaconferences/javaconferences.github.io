@@ -1,0 +1,15 @@
+{
+  "name": "Devoxx Morocco",
+  "website": "https://devoxx.ma/",
+  "format": "in-person",
+  "location": {
+    "city": "Casablanca",
+    "country": "Morocco"
+  },
+  "startDate": "2026-11-04",
+  "endDate": "2026-11-05",
+  "cfp": {
+    "link": "https://dvma26.cfp.dev/",
+    "closes": "2026-07-05"
+  }
+}

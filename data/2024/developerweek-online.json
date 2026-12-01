@@ -1,0 +1,11 @@
+{
+  "name": "DeveloperWeek Online",
+  "website": "https://www.developerweek.com",
+  "format": "online",
+  "startDate": "2024-02-27",
+  "endDate": "2024-02-29",
+  "cfp": {
+    "link": "https://www.developerweek.com/conference/call-for-speakers/",
+    "closes": "2023-09-22"
+  }
+}

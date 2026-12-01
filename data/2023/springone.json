@@ -1,0 +1,16 @@
+{
+  "name": "SpringOne",
+  "website": "https://springone.io",
+  "format": "in-person",
+  "location": {
+    "city": "Las Vegas",
+    "region": "NV",
+    "country": "USA"
+  },
+  "startDate": "2023-08-21",
+  "endDate": "2023-08-24",
+  "cfp": {
+    "link": "https://event.vmware.com/flow/vmware/explore2023lv/cfp",
+    "closes": "2023-04-14"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "J-Fall",
+  "website": "https://jfall.nl",
+  "format": "in-person",
+  "location": {
+    "city": "Ede",
+    "country": "The Netherlands"
+  },
+  "startDate": "2025-11-06",
+  "cfp": {
+    "link": "https://sessionize.com/jfall25",
+    "closes": "2025-09-01"
+  }
+}

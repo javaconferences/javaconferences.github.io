@@ -1,0 +1,11 @@
+{
+  "name": "Devoxx Poland",
+  "website": "https://devoxx.pl",
+  "format": "in-person",
+  "location": {
+    "city": "Krakow",
+    "country": "Poland"
+  },
+  "startDate": "2023-05-31",
+  "endDate": "2023-06-02"
+}

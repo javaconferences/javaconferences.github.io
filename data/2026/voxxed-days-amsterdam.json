@@ -1,0 +1,15 @@
+{
+  "name": "Voxxed Days Amsterdam",
+  "website": "https://amsterdam.voxxeddays.com/",
+  "format": "in-person",
+  "location": {
+    "city": "Amsterdam",
+    "country": "The Netherlands"
+  },
+  "startDate": "2026-04-01",
+  "endDate": "2026-04-02",
+  "cfp": {
+    "link": "https://vdams26.cfp.dev/",
+    "closes": "2025-12-19"
+  }
+}

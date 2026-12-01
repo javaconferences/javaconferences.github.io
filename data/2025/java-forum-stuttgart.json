@@ -1,0 +1,14 @@
+{
+  "name": "Java Forum Stuttgart",
+  "website": "https://www.java-forum-stuttgart.de/",
+  "format": "in-person",
+  "location": {
+    "city": "Stuttgart",
+    "country": "Germany"
+  },
+  "startDate": "2025-07-10",
+  "cfp": {
+    "link": "https://www.java-forum-stuttgart.de/cfp-anmeldung/",
+    "closes": "2025-03-22"
+  }
+}

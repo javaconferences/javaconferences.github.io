@@ -1,0 +1,12 @@
+{
+  "name": "QCon New York",
+  "website": "https://qconnewyork.com/",
+  "format": "in-person",
+  "location": {
+    "city": "New York",
+    "region": "NY",
+    "country": "USA"
+  },
+  "startDate": "2023-06-13",
+  "endDate": "2023-06-15"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Lone Star Software Symposium",
+  "website": "https://nofluffjuststuff.com/dallas",
+  "format": "hybrid",
+  "location": {
+    "city": "Dallas",
+    "region": "TX",
+    "country": "USA"
+  },
+  "startDate": "2024-04-12",
+  "endDate": "2024-04-13",
+  "cfp": {
+    "link": "https://nofluffjuststuff.com/app/speaker-request"
+  }
+}

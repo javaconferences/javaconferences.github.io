@@ -1,0 +1,15 @@
+{
+  "name": "JavaCro",
+  "website": "https://2025.javacro.hr/eng/",
+  "format": "in-person",
+  "location": {
+    "city": "Rovinj",
+    "country": "Croatia"
+  },
+  "startDate": "2025-10-12",
+  "endDate": "2025-10-15",
+  "cfp": {
+    "link": "https://sessionize.com/javacro25",
+    "closes": "2025-05-15"
+  }
+}

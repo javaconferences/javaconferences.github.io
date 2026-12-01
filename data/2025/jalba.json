@@ -1,0 +1,14 @@
+{
+  "name": "JAlba",
+  "website": "https://jalba.scot/",
+  "format": "in-person",
+  "location": {
+    "city": "Edinburgh",
+    "country": "Scotland"
+  },
+  "startDate": "2025-05-28",
+  "endDate": "2025-05-31",
+  "cfp": {
+    "note": "Unconference, no CFP"
+  }
+}

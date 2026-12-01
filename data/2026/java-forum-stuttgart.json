@@ -1,0 +1,10 @@
+{
+  "name": "Java Forum Stuttgart",
+  "website": "https://www.java-forum-stuttgart.de/",
+  "format": "in-person",
+  "location": {
+    "city": "Stuttgart",
+    "country": "Germany"
+  },
+  "startDate": "2026-07-09"
+}

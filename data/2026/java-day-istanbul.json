@@ -1,0 +1,14 @@
+{
+  "name": "Java Day Istanbul",
+  "website": "https://javaday.istanbul",
+  "format": "in-person",
+  "location": {
+    "city": "Istanbul",
+    "country": "Turkiye"
+  },
+  "startDate": "2026-04-18",
+  "cfp": {
+    "link": "https://www.papercall.io/javadayistanbul2026",
+    "closes": "2025-12-15"
+  }
+}

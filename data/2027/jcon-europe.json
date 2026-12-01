@@ -1,0 +1,15 @@
+{
+  "name": "JCON EUROPE",
+  "website": "https://2027.europe.jcon.one/",
+  "format": "in-person",
+  "location": {
+    "city": "Cologne",
+    "country": "Germany"
+  },
+  "startDate": "2027-04-26",
+  "endDate": "2027-04-29",
+  "cfp": {
+    "link": "https://sessionize.com/jcon-europe-2027",
+    "closes": "2026-10-30"
+  }
+}

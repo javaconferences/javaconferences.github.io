@@ -1,0 +1,14 @@
+{
+  "name": "DevBcn",
+  "website": "https://devbcn.com",
+  "format": "in-person",
+  "location": {
+    "city": "Barcelona",
+    "country": "Spain"
+  },
+  "startDate": "2024-06-13",
+  "endDate": "2024-06-14",
+  "cfp": {
+    "link": "https://sessionize.com/devbcn-2024/"
+  }
+}

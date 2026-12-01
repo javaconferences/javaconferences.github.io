@@ -1,0 +1,15 @@
+{
+  "name": "QCon SF",
+  "website": "https://qconsf.com",
+  "format": "in-person",
+  "location": {
+    "city": "San Francisco",
+    "region": "CA",
+    "country": "USA"
+  },
+  "startDate": "2023-10-02",
+  "endDate": "2023-10-04",
+  "cfp": {
+    "link": "https://docs.google.com/forms/d/e/1FAIpQLSeagtEnnQhXve5TbubBrFgpxSMJa_wosPutqEdQOkNN9TAanQ/viewform"
+  }
+}
