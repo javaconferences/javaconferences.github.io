@@ -4,7 +4,8 @@
   "format": "in-person",
   "location": {
     "city": "Atlanta",
-    "country": "GA"
+    "region": "GA",
+    "country": "USA"
   },
   "startDate": "2026-10-26",
   "endDate": "2026-10-29"
