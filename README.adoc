@@ -24,12 +24,12 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 | https://www.jchateau.org/[JChateau] | Loire Valley, France | no | 10-14 March 2027 | Unconference, no CFP
 | https://www.oracle.com/javaone/[JavaOne] | Redwood City, CA, USA | no | 23-25 March 2027 | https://reg.rf.oracle.com/flow/oracle/javaone27/cfpwelcome/page/page[Link] (Closed 9 October 2026)
 | https://devnexus.com/[Devnexus] | Atlanta, GA, USA | no | 29-31 March 2027 | https://sessionize.com/devnexus-2027/[Link] (Closed 30 September 2026)
-| https://amsterdam.voxxeddays.com/[Voxxed Days Amsterdam] | Amsterdam, The Netherlands | no | 31 March - 1 April 2027 | https://vdams27.cfp.dev/[Link](Closes 1 December 2026) 🟢
+| https://amsterdam.voxxeddays.com/[Voxxed Days Amsterdam] | Amsterdam, The Netherlands | no | 31 March - 1 April 2027 | https://vdams27.cfp.dev/[Link](Closed 1 December 2026)
 | https://kr.churconf.com/[ChurConf Seoul] | Seoul, South Korea | no | 3 April 2027 | 15 October - 15 December 2026; https://docs.google.com/forms/d/e/1FAIpQLSf3h27blnyEaWfL9VgLUKcJw9_I3aPYJ283QtoNQWg733NqWw/viewform[Link](Closes 15 December 2026) 🟢
 | https://www.devoxx.fr/en[Devoxx France] | Paris, France | no | 7-9 April 2027 | https://devoxxfr2027.cfp.dev/[Link] (Closes 10 January 2027) 🟢
 | https://devjvm.com/[DEVJVM 2027] | Barranquilla, Colombia | no | 10 April 2027 | https://sessionize.com/devjvm-2027[Link] (Closes 18 December 2026) 🟢
 | https://ocxconf.org[Open Community Experience] | Brussels, Belgium | no | 13-15 April 2027 | https://ocxconf.org/call-for-proposals/[Link] (Closes 6 December 2026) 🟢
-| https://devoxx.gr/[Devoxx Greece] | Athens, Greece | no | 15-17 April 2027 | https://dvgr27.cfp.dev/[Link] (Closes 30 November 2026) 🟢
+| https://devoxx.gr/[Devoxx Greece] | Athens, Greece | no | 15-17 April 2027 | https://dvgr27.cfp.dev/[Link] (Closed 30 November 2026)
 | https://dc-nordoberpfalz.de/DigitalCraftsDay/2027[Digital Crafts Day] | Weiden, Germany | no | 16 April 2027 | https://sessionize.com/digital-crafts-day-2027[Link] (Closed 31 October 2026)
 | https://javaday.istanbul[Java Day Istanbul] | Istanbul, Turkiye | no | 17 April 2027 | https://bilgi711.wixforms.com/f/7479128754174821378[Link] (Closed 31 October 2026)
 | https://kotlinconf.com/[KotlinConf] | Kraków, Poland | no | 21-23 April 2027 | https://sessionize.com/kotlinconf-2027[Link] (Closed 27 November 2026)
