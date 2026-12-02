@@ -12,9 +12,11 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 [cols="1,1,1,1,1",options="header"]
 |===
 | Conference | Location | Hybrid | (Expected) Date | CFP Link
-| https://jchampionsconf.com/index.html[jChampions] | online | no | 21-26 January 2027 | https://sessionize.com/jchampions-conference-2027/[Link] (Closed 28 October 2026)
+| https://jchampionsconf.com/index.html[jChampions] | online | no | 21-26 January 2027 | https://sessionize.com/jchampions-conference-2027/[Link] (Closed 30 October 2026)
+| https://fosdem.org/2027/[FOSDEM] | Brussels, Belgium | no | 30-31 January 2027 | -
 | https://github.com/quarkusio/quarkus/discussions/57248[Quarkus:Dev] | online | no | 2-3 February 2027 | https://sessionize.com/quarkusdev2027/[Link] (Closes 04 December 2026) 🟢
 | https://www.jfokus.se/[Jfokus] | Stockholm, Sweden | no | 8-10 February 2027 | https://sessionize.com/jfokus-2027/[Link] (Closed 30 September 2026)
+| https://www.developerweek.com/[DeveloperWeek] | Santa Clara, CA, USA | yes | 9-11 February 2027 | https://www.developerweek.com/speakers/apply-to-speak/[Link]
 | https://ticino.voxxeddays.ch/[Voxxed Days Ticino] | Lugano, Switzerland | no | 19 February 2027 | https://vdt27.cfp.dev/[Link] (Closed 23 October 2026)
 | https://moderne.ai/ai-software-factory/[AI Software Factory Summit] | Miami, FL, USA | no | 22-24 February 2027 | https://sessionize.com/ai-software-factory-summit-2027[Link] (Closed 30 September 2026)
 | https://confoo.ca/en/2027/[ConFoo Montreal] | Montreal, QC, Canada | no | 24-26 February 2027 | https://confoo.ca/en/2027/call-for-papers[Link] (Closed 20 September 2026)
@@ -29,10 +31,10 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 | https://www.devoxx.fr/en[Devoxx France] | Paris, France | no | 7-9 April 2027 | https://devoxxfr2027.cfp.dev/[Link] (Closes 10 January 2027) 🟢
 | https://devjvm.com/[DEVJVM 2027] | Barranquilla, Colombia | no | 10 April 2027 | https://sessionize.com/devjvm-2027[Link] (Closes 18 December 2026) 🟢
 | https://ocxconf.org[Open Community Experience] | Brussels, Belgium | no | 13-15 April 2027 | https://ocxconf.org/call-for-proposals/[Link] (Closes 6 December 2026) 🟢
-| https://devoxx.gr/[Devoxx Greece] | Athens, Greece | no | 15-17 April 2027 | https://dvgr27.cfp.dev/[Link] (Closed 30 November 2026)
-| https://dc-nordoberpfalz.de/DigitalCraftsDay/2027[Digital Crafts Day] | Weiden, Germany | no | 16 April 2027 | https://sessionize.com/digital-crafts-day-2027[Link] (Closed 31 October 2026)
-| https://javaday.istanbul[Java Day Istanbul] | Istanbul, Turkiye | no | 17 April 2027 | https://bilgi711.wixforms.com/f/7479128754174821378[Link] (Closed 31 October 2026)
-| https://kotlinconf.com/[KotlinConf] | Kraków, Poland | no | 21-23 April 2027 | https://sessionize.com/kotlinconf-2027[Link] (Closed 27 November 2026)
+| https://devoxx.gr/[Devoxx Greece] | Athens, Greece | no | 15-17 April 2027 | https://dvgr27.cfp.dev/[Link] (Closes 04 December 2026) 🟢
+| https://dc-nordoberpfalz.de/DigitalCraftsDay/2027[Digital Crafts Day] | Weiden, Germany | no | 16 April 2027 | https://sessionize.com/digital-crafts-day-2027[Link] (Closed 07 November 2026)
+| https://javaday.istanbul[Java Day Istanbul] | Istanbul, Turkiye | no | 17 April 2027 | https://bilgi711.wixforms.com/f/7479128754174821378[Link] (Closes 31 December 2026) 🟢
+| https://kotlinconf.com/[KotlinConf] | Kraków, Poland | no | 21-23 April 2027 | https://sessionize.com/kotlinconf-2027[Link] (Closes 04 December 2026) 🟢
 | https://2027.europe.jcon.one/[JCON EUROPE] | Cologne, Germany | no | 26-29 April 2027 | https://sessionize.com/jcon-europe-2027[Link] (Closed 30 October 2026)
 | https://springio.net/[Spring I/O] | Valencia, Spain | no | 28-30 April 2027 | https://sessionize.com/spring-io-2027/[Link] (Closes 5 February 2027) 🟢
 | https://rebuildcon.uk/[Re:Build] | London, UK | no | 5-6 May 2027 | https://participate.rebuildcon.uk/apply[Link] 🟢
@@ -40,10 +42,18 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 | https://2027.geecon.org/[GeeCON] | Krakow, Poland | no | 13-14 May 2027 | https://cfp.geecon.org/[Link] (Closes 29 January 2027) 🟢
 | https://jprime.io/[jPrime] | Sofia, Bulgaria | no | 19-20 May 2027 | https://jprime.io/cfp[Link] (Closes 15 February 2027) 🟢
 | https://jalba.scot/[JAlba] | Edinburgh, Scotland | no | 20-22 May 2027 | Unconference, no CFP
+| https://makeit.si/[MakeIT AI (JCON Slovenia)] | Portorož, Slovenia | no | 24-26 May 2027 | https://sessionize.com/makeit-ai-jcon-2027/[Link] (Closes 22 January 2027) 🟢
 | https://jnation.pt/[JNation] | Coimbra, Portugal | no | 25-26 May 2027 | https://sessionize.com/jnation-2027/[Link] (Closes 8 January 2027) 🟢
 | https://jspring.nl/[J-Spring] | Utrecht, Netherlands | no | 10 June 2027 | Not open yet
+| https://devoxx.pl/[Devoxx Poland] | Krakow, Poland | no | 16-18 June 2027 | https://devoxx.pl/cfp[Link] (Closes 28 February 2027) 🟢
+| https://luxembourg.voxxeddays.com/[Voxxed Days Luxembourg] | Luxembourg, Luxembourg | no | 21-22 June 2027 | https://voxxedlu2027.cfp.dev/[Link] (Not open yet)
+| https://www.devbcn.com[DevBcn] | Barcelona, Spain | no | 6-7 July 2027 | https://www.devbcn.com/2027/cfp[Link]
+| https://www.java-forum-stuttgart.de/[Java Forum Stuttgart] | Stuttgart, Germany | no | 15 July 2027 | -
 | https://www.jcrete.org[JCrete®] | Chania, Greece | no | 19-23 July 2027 | Unconference, no CFP
+| https://www.kcdc.info/[KCDC] | Kansas City, MO, USA | no | 5-6 August 2027 | -
+| https://xtremej.dev/2027/[XtremeJ Online Conference] | online | no | 21 September 2027 | -
 | https://devoxx.be[Devoxx Belgium] | Antwerp, Belgium | no | 4-8 October 2027 | Opens 1 June 2027
+| https://portotechhub.com/conference-2027/[Porto Tech Hub] | Porto, Portugal | no | 3 November 2027 | -
 |===
 
 
