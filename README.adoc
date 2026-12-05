@@ -44,6 +44,7 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 | https://jspring.nl/[J-Spring] | Utrecht, Netherlands | no | 10 June 2027 | Not open yet
 | https://www.jcrete.org[JCrete®] | Chania, Greece | no | 19-23 July 2027 | Unconference, no CFP
 | https://devoxx.be[Devoxx Belgium] | Antwerp, Belgium | no | 4-8 October 2027 | Opens 1 June 2027
+| https://baselone.org/[BaselOne] | Basel, Switzerland | no | 27-28 October 2027 | -
 |===
 
 
