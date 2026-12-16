@@ -12,6 +12,7 @@ Missing a conference, seeing an issue, or something needs an update? Send a pull
 [cols="1,1,1,1,1",options="header"]
 |===
 | Conference | Location | Hybrid | (Expected) Date | CFP Link
+| https://2027.javacro.hr/eng/ | Rovinj, Croatia | no | 17-20 October 2027 | -
 | https://jchampionsconf.com/index.html[jChampions] | online | no | 21-26 January 2027 | https://sessionize.com/jchampions-conference-2027/[Link] (Closed 30 October 2026)
 | https://fosdem.org/2027/[FOSDEM] | Brussels, Belgium | no | 30-31 January 2027 | -
 | https://github.com/quarkusio/quarkus/discussions/57248[Quarkus:Dev] | online | no | 2-3 February 2027 | https://sessionize.com/quarkusdev2027/[Link] (Closed 04 December 2026)
